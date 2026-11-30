@@ -1,0 +1,137 @@
+.sidebar {
+  --nav-quiet: var(--muted);
+  --nav-metal: color-mix(in srgb, var(--ink) 34%, var(--sidebar));
+  --nav-gold: #eac27d;
+  --nav-active-ink: #fff7e7;
+  --nav-active-surface: #2c2923;
+  scrollbar-width: thin;
+}
+:root[data-theme="light"] .sidebar {
+  --nav-quiet: #595754;
+  --nav-metal: #9a9489;
+  --nav-gold: #ebc788;
+  --nav-active-surface: #363431;
+}
+.sidebar .side-top { padding-top: 24px; }
+.sidebar .side-top .section-kicker { color: var(--muted); }
+.sidebar .side-top h2 { letter-spacing: .035em; }
+.sidebar .new-session {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 43px;
+  background: linear-gradient(102deg, #efd6a0, #dbb676 78%, #c5a167);
+  color: #272018;
+}
+.sidebar .new-session span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid #695738;
+  border-radius: 50%;
+  font: 17px/1 var(--ui);
+}
+.sidebar .new-session:hover { background: #f4ddb1; }
+.sidebar .search { margin-top: 12px; min-height: 38px; }
+.sidebar .search:focus-within { box-shadow: 0 1px 0 var(--track); }
+.sidebar .sessions { margin: 24px 10px 18px; }
+.sidebar .sessions h3 { margin: 0 6px 9px; }
+.sidebar #session-list { display: grid; gap: 4px; }
+
+/* Each entire row, including the spindle and tracks, is the native session button. */
+.sidebar .session-entry {
+  --rail: var(--nav-metal);
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  padding: 1px 10px 8px 34px;
+  border: 0;
+  color: var(--nav-quiet);
+  background: transparent;
+  transition: padding-left 160ms ease-out, color 160ms ease-out, background-color 160ms ease-out;
+}
+.sidebar .session-entry span {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.sidebar .session-entry::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 7px;
+  bottom: 4px;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--rail) 0 1px, transparent 1.5px 3px,
+    var(--rail) 3.5px 5px, transparent 5.5px 6px, var(--rail) 6.5px 7.4px, transparent 8px);
+  pointer-events: none;
+}
+.sidebar .session-entry::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 26px;
+  right: 12px;
+  bottom: 9px;
+  height: 6px;
+  background:
+    linear-gradient(90deg, var(--rail) 0 42%, transparent 98%) left top / 100% 2px no-repeat,
+    linear-gradient(90deg, var(--rail) 0 30%, transparent 92%) left bottom / 100% 1px no-repeat;
+  pointer-events: none;
+}
+.sidebar .session-entry:hover {
+  --rail: var(--track);
+  color: var(--ink);
+  background-color: color-mix(in srgb, var(--track) 9%, transparent);
+}
+.sidebar .session-entry[aria-current="page"] {
+  --rail: var(--nav-gold);
+  padding-left: 20px;
+  color: var(--nav-active-ink);
+  background-color: var(--nav-active-surface);
+  background-image: linear-gradient(97deg, #a97b353f, transparent 75%);
+  font-weight: 650;
+}
+.sidebar .session-entry[aria-current="page"]::before {
+  left: 5px;
+  bottom: 5px;
+  width: 26px;
+  height: 14px;
+  border-radius: 0;
+  background: linear-gradient(105deg, #ffe1a7, var(--nav-gold));
+  clip-path: polygon(0 49%, 49% 38%, 78% 4%, 78% 30%, 100% 30%, 100% 46%, 60% 46%,
+    60% 62%, 100% 62%, 100% 73%, 78% 73%, 78% 97%, 49% 66%, 0 56%);
+}
+.sidebar .session-entry[aria-current="page"]::after {
+  left: 25px;
+  right: 5px;
+  background:
+    linear-gradient(90deg, #f4d293, #c39958 48%, transparent) left top / 100% 2px no-repeat,
+    linear-gradient(90deg, var(--nav-gold), #b68d51 47%, transparent) left bottom / 100% 1px no-repeat;
+}
+.sidebar .session-entry:focus-visible {
+  outline: 2px solid var(--track);
+  outline-offset: -2px;
+}
+.sidebar .session-entry[aria-current="page"]:focus-visible { outline-color: var(--nav-gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar .session-entry { transition: none; }
+}
+@media (forced-colors: active) {
+  .sidebar .session-entry[aria-current="page"] { border-left: 3px solid Highlight; }
+  .sidebar .session-entry:focus-visible { outline-color: Highlight; }
+}

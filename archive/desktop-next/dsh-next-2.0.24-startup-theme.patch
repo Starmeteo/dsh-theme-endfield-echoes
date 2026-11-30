@@ -1,0 +1,415 @@
+diff --git a/dsh-desktop-next/src/main.ts b/dsh-desktop-next/src/main.ts
+index 01ef2e192affd77aec42cb77af01bd7c35b5d6f8..675d58718ec9a448f638cfb0e0313382e4cc92c8 100644
+--- a/dsh-desktop-next/src/main.ts
++++ b/dsh-desktop-next/src/main.ts
+@@ -8,7 +8,8 @@ import { createRequire } from 'node:module'
+ import { freemem, totalmem } from 'node:os'
+ import { dirname, isAbsolute, join, resolve } from 'node:path'
+ import { app, BrowserWindow, clipboard, crashReporter, dialog, ipcMain, Menu, nativeTheme, net, Notification, protocol, safeStorage, screen, session, shell, type IpcMainInvokeEvent, type MenuItemConstructorOptions, type OpenDialogOptions } from 'electron'
+-import { appRequestHeaders, forwardWebRequest, serveWebDocument } from './web-document.ts'
++import { resolveStartupTheme, type StartupTheme } from './startup-theme.ts'
++import { appRequestHeaders, forwardWebRequest, serveWebDocument, STARTUP_COVER_FAILED, STARTUP_COVER_HEALTHY } from './web-document.ts'
+ import { installAppDownloads } from './app-downloads.ts'
+ import { installDesktopFileDrag, installFileActions, liveshareOwnerLogin } from './upstream-family.ts'
+ import { claimDesktopSingleInstance } from './single-instance.ts'
+@@ -133,6 +134,10 @@ let rendererDocumentId = ''
+ let pendingNavigation: { readonly owner: BrowserWindow; readonly cause: Exclude<DesktopNavigationCause, 'page'> } | undefined
+ /** The main window's interface has mounted at least once, so a later renderer failure stops a running Desktop. */
+ let rendererHealthy = false
++// A cover belongs only to the first application document of a normal cold launch.
++let startupTheme: StartupTheme | undefined
++let startupIndexServed = false
++let startupHandoffPending = false
+ /** The main-window document whose Next client reports its own failures, and the newest client logger message recorded from it. */
+ let clientReports: { readonly document: string; sn: number } | undefined
+ /** Console copies of what the Next client reports itself: slot crashes, and errors and rejections nothing caught. */
+@@ -459,6 +464,7 @@ function createWindow(preload: string, primary = false): BrowserWindow {
+       vibrancy: runtime.preferences.macosMaterial === 'transparent' ? 'sidebar' as const : undefined,
+       visualEffectState: 'active' as const, backgroundColor: '#00000000',
+     } : {}),
++    ...(primary && startupTheme ? { backgroundColor: startupTheme.background } : {}),
+     // `webviewTag` only on the application document: every attachment is still refused unless
+     // `DesktopBrowserGuests` issued the lease, and the guest itself never gets the tag.
+     webPreferences: { preload: join(root, 'lib', preload), contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: primary },
+@@ -500,7 +506,8 @@ function createWindow(preload: string, primary = false): BrowserWindow {
+     show(window)
+     if (maximize && process.platform === 'darwin') window.maximize()
+   })
+-  applyWindowMaterial(window, runtime.preferences)
++  if (primary && startupTheme) window.setBackgroundColor(startupTheme.background)
++  else applyWindowMaterial(window, runtime.preferences)
+   if (primary) {
+     window.webContents.on('before-input-event', (event, input) => {
+       if (input.type === 'keyDown' && input.key === ',' && (input.control || input.meta) && !input.alt) { event.preventDefault(); openControls() }
+@@ -607,6 +614,7 @@ function openMain(): void {
+   mainWindow.on('closed', () => {
+     if (mainWindow !== owner) return
+     rendererRecovery?.stop()
++    startupTheme = undefined
+     mainWindow = undefined; onboardingSurfaceActive = false
+   })
+   mainWindow.webContents.on('did-start-navigation', (details, _url, inPlace, isMain) => {
+@@ -614,6 +622,7 @@ function openMain(): void {
+     const pending = pendingNavigation?.owner === owner ? pendingNavigation : undefined
+     if (pending) pendingNavigation = undefined
+     const cause = pending?.cause ?? 'page'
++    if (cause !== 'open') releaseStartupCover(owner, false)
+     rendererDocumentId = randomUUID()
+     // Every document records who started it, so a reload without recovery records is still attributable.
+     runtime.diagnostics.record({ source: 'renderer', event: 'renderer.navigation', fields: { cause, initiator: details.initiator ? 'frame' : 'none' } })
+@@ -646,7 +655,7 @@ function resetRendererRecovery(owner: BrowserWindow): void {
+     available: () => !quitting && !runtime.recoveryMode && mainWindow === owner && !owner.isDestroyed() && runtime.backend.state.phase !== 'error',
+     reload: () => loadMainDocument(owner, 'recovery'),
+     exhausted: detail => runtime.report(new Error(`Renderer recovery exhausted: ${detail}`), rendererHealthy ? 'renderer-runtime' : 'renderer-startup'),
+-    healthy: () => { rendererHealthy = true },
++    healthy: () => { rendererHealthy = true; releaseStartupCover(owner, true) },
+     record: (event, fields) => {
+       // A scheduled or exhausted recovery means the page failed; the report it leads to records the failure itself.
+       const level = event === 'renderer.recovery.scheduled' || event === 'renderer.recovery.exhausted' ? 'warn' : 'info'
+@@ -657,8 +666,24 @@ function resetRendererRecovery(owner: BrowserWindow): void {
+   })
+ }
+ 
++function releaseStartupCover(owner: BrowserWindow, healthy: boolean): void {
++  const theme = startupTheme
++  if (!theme || owner !== mainWindow || owner.isDestroyed() || (healthy && startupHandoffPending)) return
++  const restore = (): void => {
++    if (startupTheme !== theme || owner !== mainWindow || owner.isDestroyed()) return
++    startupTheme = undefined
++    applyWindowMaterial(owner, runtime.preferences)
++  }
++  if (!startupIndexServed || !owner.webContents.getURL().startsWith(APP_URL)) { restore(); return }
++  startupHandoffPending = true
++  // Both strings are fixed shell-owned instructions. No plugin script runs across this boundary.
++  // A failure can interrupt the pending acknowledgement, and the material outlives the actual cover.
++  void owner.webContents.executeJavaScript(healthy ? STARTUP_COVER_HEALTHY : STARTUP_COVER_FAILED).then(restore, restore)
++}
++
+ function failRenderer(owner: BrowserWindow, error: unknown): void {
+   if (quitting || runtime.recoveryMode || mainWindow !== owner || owner.isDestroyed()) return
++  releaseStartupCover(owner, false)
+   rendererRecovery?.fail(error instanceof Error ? error.message : String(error))
+ }
+ /** Cancelled or retired window navigations are not Host failures. */
+@@ -961,7 +986,7 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
+         await runtime.applyPreferences(preferences)
+       }
+       for (const window of [mainWindow, shellWindow]) {
+-        if (window && !window.isDestroyed()) applyWindowMaterial(window, preferences)
++        if (window && !window.isDestroyed() && !(window === mainWindow && startupTheme)) applyWindowMaterial(window, preferences)
+       }
+       return
+     }
+@@ -1363,8 +1388,14 @@ async function main(): Promise<void> {
+       return response
+     }
+     if (url.hostname !== 'app') return new Response(null, { status: 404 })
+-    if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname.startsWith('/assets/')
+-      || ['/favicon.svg', '/manifest.webmanifest'].includes(url.pathname)) return serveWebDocument(request, webRoot)
++    if (url.pathname === '/' || url.pathname === '/index.html') {
++      const theme = request.method === 'GET' && !startupIndexServed ? startupTheme : undefined
++      if (theme) startupIndexServed = true
++      return serveWebDocument(request, webRoot, true, theme, theme ? nativeLocale.resolve(runtime.selected, windowsLanguage) : undefined)
++    }
++    if (url.pathname.startsWith('/assets/') || ['/favicon.svg', '/manifest.webmanifest'].includes(url.pathname)) {
++      return serveWebDocument(request, webRoot)
++    }
+     const auth = runtime.auth
+     if (!runtime.backend.host || !auth) return new Response(null, { status: 503 })
+     return forwardWebRequest(request, auth.url, auth.cookie, auth.token)
+@@ -1554,7 +1585,7 @@ async function main(): Promise<void> {
+   })
+   nativeTheme.on('updated', () => {
+     for (const window of [mainWindow, shellWindow]) {
+-      if (window && !window.isDestroyed()) applyWindowMaterial(window, runtime.preferences)
++      if (window && !window.isDestroyed() && !(window === mainWindow && startupTheme)) applyWindowMaterial(window, runtime.preferences)
+     }
+     native.appearanceChanged()
+   })
+@@ -1618,7 +1649,11 @@ async function main(): Promise<void> {
+   }
+   if (runtime.recoveryMode) openControls('recovery')
+   else if (onboarding) openControls('onboarding')
+-  else { void runtime.start().catch(() => {}); openMain() }
++  else {
++    if (!runtime.safeMode) startupTheme = resolveStartupTheme(runtime.profiles.directory(runtime.selected), home)
++    void runtime.start().catch(() => { if (mainWindow) releaseStartupCover(mainWindow, false) })
++    openMain()
++  }
+   app.on('activate', openMain)
+   app.on('window-all-closed', () => { if (process.platform !== 'darwin' && !native.available && !replacingWindow) app.quit() })
+ }
+diff --git a/dsh-desktop-next/src/startup-theme.ts b/dsh-desktop-next/src/startup-theme.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..fba6b726f3202a6b23a33f4642e7adcbce2f27ad
+--- /dev/null
++++ b/dsh-desktop-next/src/startup-theme.ts
+@@ -0,0 +1,56 @@
++/** Declarative data consumed by the desktop, before the Host can run plugin code. */
++import { readFileSync, statSync } from 'node:fs'
++import { join } from 'node:path'
++import { composeEntries, readProfileManifest, resolveBundleDir } from '@deepseek-ai/dsh-app-boot'
++import { NEXT_PACKAGE, readNextProfilePatches } from './profiles.ts'
++
++export interface StartupTheme {
++  plugin: string
++  title: string
++  background: string
++  foreground: string
++  accent: string
++}
++
++const packageName = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/u
++const color = /^#[0-9a-f]{6}$/iu
++
++/** Text is escaped again at the HTML boundary. Direction and control overrides are never display text. */
++export function declaredTheme(plugin: string, value: unknown): StartupTheme | undefined {
++  if (!packageName.test(plugin) || plugin.length > 214 || !value || typeof value !== 'object') return
++  const data = value as Record<string, unknown>
++  if (Object.keys(data).some(k => !['version', 'title', 'background', 'foreground', 'accent'].includes(k))
++    || data.version !== 1 || typeof data.title !== 'string' || !data.title.trim() || data.title.length > 64
++    || /[\p{Cc}\p{Cf}]/u.test(data.title)
++    || typeof data.background !== 'string' || !color.test(data.background)
++    || typeof data.foreground !== 'string' || !color.test(data.foreground)
++    || typeof data.accent !== 'string' || !color.test(data.accent)) return
++  return { plugin, title: data.title.trim(), background: data.background, foreground: data.foreground, accent: data.accent }
++}
++
++/** Only a directly selected bundle with its own enabled, unconditional, top-level Cordis row can supply a cover. */
++export function resolveStartupTheme(profileDir: string, home: string): StartupTheme | undefined {
++  try {
++    const bundles = readProfileManifest('dsh-desktop-next', profileDir).dsh?.profile?.bundles ?? []
++    const declared: StartupTheme[] = []
++    for (const name of new Set(bundles)) {
++      if (!packageName.test(name) || name.length > 214) continue
++      try {
++        // resolveBundleDir reads package metadata without invoking a plugin entry point, including for local links.
++        const path = join(resolveBundleDir('dsh-desktop-next', name, NEXT_PACKAGE, profileDir), 'package.json')
++        const info = statSync(path)
++        if (!info.isFile() || info.size > 256 * 1024) continue
++        const manifest = JSON.parse(readFileSync(path, 'utf8'))
++        const theme = manifest?.name === name ? declaredTheme(name, manifest.dsh?.desktopStartupTheme) : undefined
++        if (theme) declared.push(theme)
++      } catch { /* An incomplete optional bundle must not hold up the desktop. */ }
++    }
++    if (!declared.length) return
++    // This is the same static bundle/profile/global patch composition as the Host's plugin manager.
++    // It clones entry data; it does not import entry modules or evaluate !!js expressions.
++    const rows = composeEntries([readNextProfilePatches(profileDir, home, [])])
++    const enabled = declared.filter(theme => rows.some(row => row.name === theme.plugin
++      && (row.disabled === undefined || row.disabled === false) && !row.group && !('if' in row)))
++    return enabled.length === 1 ? enabled[0] : undefined
++  } catch { return undefined }
++}
+diff --git a/dsh-desktop-next/src/web-document.ts b/dsh-desktop-next/src/web-document.ts
+index bb50c87a919379b817e434ad6cb27341b6c14cc7..806feaf35508dbe35c5b209698986a329202482b 100644
+--- a/dsh-desktop-next/src/web-document.ts
++++ b/dsh-desktop-next/src/web-document.ts
+@@ -1,4 +1,5 @@
+ /** Local Web document and authenticated HTTP forwarding for the application window. */
++import type { StartupTheme } from './startup-theme.ts'
+ import { readFile } from 'node:fs/promises'
+ import { extname, resolve, sep } from 'node:path'
+ import type { OnBeforeSendHeadersListenerDetails, WebContents } from 'electron'
+@@ -38,6 +39,65 @@ body:has(#root:empty), body:has([data-dsh-boot]) { background: #000 !important;
+ }
+ </style>`
+ 
++/** Sent by the native owner only after the mounted client and its document both reported healthy. */
++export const STARTUP_COVER_HEALTHY = `new Promise(resolve => {
++  const cover = document.getElementById('dsh-next-startup-cover')
++  if (!cover) { resolve(); return }
++  cover.addEventListener('dsh-next:cover-dismissed', () => resolve(), {once:true})
++  cover.dispatchEvent(new Event('dsh-next:host-healthy'))
++})`
++export const STARTUP_COVER_FAILED = "document.getElementById('dsh-next-startup-cover')?.dispatchEvent(new Event('dsh-next:host-failed'))"
++
++const coverController = `<script>(() => {
++  const cover = document.getElementById('dsh-next-startup-cover')
++  let acknowledged = false
++  let healthy = false
++  let timeout
++  function dismiss(reason) {
++    if (cover.dataset.dshStartupRelease) return
++    cover.dataset.dshStartupRelease = reason
++    document.documentElement.dataset.dshStartupPlugin = cover.dataset.dshStartupPlugin
++    document.documentElement.dataset.dshStartupRelease = reason
++    clearTimeout(timeout)
++    window.removeEventListener('dsh-next:startup-theme-ready', onTheme)
++    cover.remove()
++    document.getElementById('dsh-next-startup-style')?.remove()
++    cover.dispatchEvent(new Event('dsh-next:cover-dismissed'))
++  }
++  function onTheme(event) {
++    if (event.detail?.plugin !== cover.dataset.dshStartupPlugin) return
++    acknowledged = true
++    if (healthy) dismiss('theme')
++  }
++  window.addEventListener('dsh-next:startup-theme-ready', onTheme)
++  globalThis.__DSH_BOOT_READY__?.promise.catch(() => dismiss('failed'))
++  cover.addEventListener('dsh-next:host-failed', () => dismiss('failed'), {once:true})
++  cover.addEventListener('dsh-next:host-healthy', () => {
++    healthy = true
++    if (acknowledged) dismiss('theme')
++    else timeout = setTimeout(() => dismiss('fallback'), 3000)
++  }, {once:true})
++})()</script>`
++
++function themedIndex(html: string, theme: StartupTheme, language: string): string {
++  if (!/<body(?:\s[^>]*)?>/i.test(html)) return html
++  const title = theme.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
++  const style = `<style id="dsh-next-startup-style">
++html:has(#dsh-next-startup-cover), body:has(#dsh-next-startup-cover) { background:${theme.background} !important; }
++#dsh-next-startup-cover { position:fixed; inset:0; z-index:2147483646; overflow:hidden; pointer-events:auto; color:${theme.foreground}; background:radial-gradient(ellipse at 50% 43%,color-mix(in srgb,${theme.background} 94%,${theme.accent}),${theme.background} 60%,color-mix(in srgb,${theme.background} 78%,black)); }
++#dsh-next-startup-cover .orbits { position:absolute; left:50%; top:calc(47% - min(2.25dvh,22.2px,4.44vw)); width:min(92vw,153dvh,1510px); aspect-ratio:3.75; transform:translate(-50%,-50%) rotate(-19.48deg); }
++#dsh-next-startup-cover .orbits i { position:absolute; inset:0; border:1px solid ${theme.accent}; border-radius:50%; opacity:.57; }
++#dsh-next-startup-cover .orbits i:nth-child(2) { inset:3% 2.5%; transform:rotate(1deg); opacity:.23; }
++#dsh-next-startup-cover .orbits i:last-child { inset:4% 5%; transform:rotate(2deg); opacity:.2; }
++#dsh-next-startup-cover strong { position:absolute; top:47%; left:0; right:0; transform:translateY(-50%); color:inherit; text-align:center; font:650 clamp(32px,5.5vw,68px)/1.2 "Microsoft YaHei UI",system-ui,sans-serif; letter-spacing:.12em; text-indent:.12em; }
++#dsh-next-startup-cover small { position:absolute; top:calc(47% + clamp(38px,5.5vw,72px)); left:0; right:0; color:inherit; opacity:.78; text-align:center; font:400 14px/1.5 system-ui,sans-serif; }
++@media (forced-colors:active) { #dsh-next-startup-cover { background:Canvas; color:CanvasText } #dsh-next-startup-cover .orbits i { border-color:CanvasText } }
++</style>`
++  const status = language.toLowerCase().startsWith('zh') ? '正在载入 DSH' : 'Loading DSH'
++  const cover = `<div id="dsh-next-startup-cover" data-dsh-startup-plugin="${theme.plugin}" role="status"><span aria-hidden="true" class="orbits"><i></i><i></i><i></i></span><strong>${title}</strong><small>${status}</small></div>`
++  return html.replace('</head>', () => style + '</head>').replace(/<body(?:\s[^>]*)?>/i, body => body + cover + coverController)
++}
++
+ /** Mark live same-origin frames in the owned window; strip the marker from other targets and redirects. */
+ export function appRequestHeaders(
+   request: Pick<OnBeforeSendHeadersListenerDetails, 'url' | 'webContentsId' | 'webContents' | 'frame' | 'resourceType' | 'requestHeaders'>,
+@@ -60,7 +120,7 @@ export function appRequestHeaders(
+  * @param root - Packaged Web dist directory.
+  * @returns Static response, or a missing/invalid path response.
+  */
+-export async function serveWebDocument(request: Request, root: string, waitForHost = true): Promise<Response> {
++export async function serveWebDocument(request: Request, root: string, waitForHost = true, startupTheme?: StartupTheme, language = 'en'): Promise<Response> {
+   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 })
+   const url = new URL(request.url)
+   let pathname: string
+@@ -73,8 +133,12 @@ export async function serveWebDocument(request: Request, root: string, waitForHo
+     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return new Response(null, { status: 404 })
+     throw error
+   }
+-  const content = waitForHost && (pathname === '/' || pathname === '/index.html')
+-    ? body.toString().replace('<head>', '<head>' + LOADING_STYLE + APP_BOOT_SCRIPT) : new Uint8Array(body)
++  const index = waitForHost && (pathname === '/' || pathname === '/index.html')
++  let content: string | Uint8Array<ArrayBuffer> = new Uint8Array(body)
++  if (index) {
++    content = body.toString().replace('<head>', '<head>' + LOADING_STYLE + APP_BOOT_SCRIPT)
++    if (startupTheme) content = themedIndex(content, startupTheme, language)
++  }
+   return new Response(request.method === 'HEAD' ? null : content, {
+     headers: { 'content-type': MIME[extname(target)] ?? 'application/octet-stream' },
+   })
+diff --git a/dsh-desktop-next/tests/startup-theme.spec.ts b/dsh-desktop-next/tests/startup-theme.spec.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..70e91494efbd2136ae47f4d5f0fbc415e8765382
+--- /dev/null
++++ b/dsh-desktop-next/tests/startup-theme.spec.ts
+@@ -0,0 +1,106 @@
++import { afterEach, expect, it, vi } from 'vitest'
++import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { runInNewContext } from 'node:vm'
++import { declaredTheme, resolveStartupTheme } from '../src/startup-theme.ts'
++import { serveWebDocument, STARTUP_COVER_FAILED, STARTUP_COVER_HEALTHY } from '../src/web-document.ts'
++
++const declaration = { version: 1, title: 'Echo & <stars>', background: '#0c0b0b', foreground: '#f4e9d3', accent: '#e6bd71' }
++const roots: string[] = []
++async function temporary() {
++  const root = await mkdtemp(join(tmpdir(), 'dsh-startup-theme-'))
++  roots.push(root)
++  return root
++}
++afterEach(async () => { await Promise.all(roots.splice(0).map(dir => rm(dir, { recursive: true, force: true }))) })
++
++it('admits only short display text and literal colors', () => {
++  expect(declaredTheme('fixture-theme', declaration)?.title).toBe('Echo & <stars>')
++  for (const value of [{ ...declaration, title: 'a\u202eb' }, { ...declaration, title: ' ' },
++    { ...declaration, title: 'a'.repeat(65) }, { ...declaration, accent: 'url(https://invalid)' },
++    { ...declaration, script: 'alert(1)' }, { ...declaration, version: 2 }]) {
++    expect(declaredTheme('fixture-theme', value)).toBeUndefined()
++  }
++  expect(declaredTheme('../unsafe', declaration)).toBeUndefined()
++})
++
++it('uses selected bundles and composed enablement, without importing plugin code', async () => {
++  const home = await temporary()
++  const dir = join(home, 'profiles', 'desktop')
++  const pkg = join(dir, 'node_modules', 'fixture-theme')
++  await mkdir(pkg, { recursive: true })
++  await writeFile(join(pkg, 'package.json'), JSON.stringify({ name: 'fixture-theme', version: '1.0.0', main: 'index.js',
++    dsh: { bundle: { patch: './cordis.patch.yml' }, desktopStartupTheme: declaration } }))
++  await writeFile(join(pkg, 'index.js'), "throw Error('pre-Host imports are forbidden')")
++  await writeFile(join(pkg, 'cordis.patch.yml'), '- insert:\n  - { id: fixture, name: fixture-theme }\n')
++  const select = (bundles: string[]) => writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'fixture-profile', dsh: { profile: { bundles } } }))
++  await select([])
++  expect(resolveStartupTheme(dir, home)).toBeUndefined()
++  await select(['fixture-theme'])
++  expect(resolveStartupTheme(dir, home)?.plugin).toBe('fixture-theme')
++  await writeFile(join(dir, 'cordis.patch.yml'), '- { id: fixture, disabled: true }\n')
++  expect(resolveStartupTheme(dir, home)).toBeUndefined()
++  await writeFile(join(home, 'cordis.patch.yml'), '- { id: fixture, disabled: false }\n')
++  expect(resolveStartupTheme(dir, home)?.plugin).toBe('fixture-theme')
++})
++
++async function page() {
++  const dist = await temporary()
++  await writeFile(join(dist, 'index.html'), '<html><head></head><body><div id="root"></div></body></html>')
++  const theme = declaredTheme('fixture-theme', declaration)!
++  const get = (wait: boolean) => serveWebDocument(new Request('dsh-app://app/'), dist, wait, theme, 'zh').then(r => r.text())
++  expect(await get(false)).not.toContain('dsh-next-startup-cover')
++  const html = await get(true)
++  expect(html).toContain('Echo &amp; &lt;stars&gt;')
++  expect(html).toContain('正在载入 DSH')
++  const controller = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gu)].find(m => m[1]?.includes('function dismiss'))?.[1]
++  expect(controller).toBeDefined()
++  return controller!
++}
++
++async function controller() {
++  const js = await page()
++  const cover = Object.assign(new EventTarget(), { dataset: { dshStartupPlugin: 'fixture-theme' }, remove: vi.fn() })
++  const documentElement = { dataset: {} as Record<string, string> }
++  const window = new EventTarget()
++  const document = { documentElement, getElementById: (id: string) => id === 'dsh-next-startup-cover' ? cover : null }
++  let fallback = () => {}
++  const context = { document, window, Event, clearTimeout: () => {}, setTimeout: (cb: () => void) => { fallback = cb } }
++  runInNewContext(js, context)
++  return { cover, documentElement, healthy: () => runInNewContext(STARTUP_COVER_HEALTHY, context),
++    failed: () => runInNewContext(STARTUP_COVER_FAILED, context), timeout: () => fallback(),
++    ack: (plugin: string) => window.dispatchEvent(new CustomEvent('dsh-next:startup-theme-ready', { detail: { plugin } })) }
++}
++
++it.each([true, false])('retains the cover until both readiness conditions arrive (theme first: %s)', async first => {
++  const c = await controller()
++  c.ack('different-theme')
++  if (first) c.ack('fixture-theme')
++  else c.healthy()
++  expect(c.cover.remove).not.toHaveBeenCalled()
++  if (first) c.healthy()
++  else c.ack('fixture-theme')
++  expect(c.cover.remove).toHaveBeenCalledOnce()
++  expect(c.documentElement.dataset).toEqual({ dshStartupPlugin: 'fixture-theme', dshStartupRelease: 'theme' })
++})
++
++it('hands back the native UI after missing acknowledgements or a native error', async () => {
++  const c = await controller()
++  c.healthy()
++  c.timeout()
++  c.ack('fixture-theme')
++  expect(c.documentElement.dataset.dshStartupRelease).toBe('fallback')
++  const failed = await controller()
++  failed.ack('fixture-theme')
++  failed.failed()
++  expect(failed.documentElement.dataset.dshStartupRelease).toBe('failed')
++  const interrupted = await controller()
++  const handoff = interrupted.healthy()
++  interrupted.failed()
++  interrupted.timeout()
++  interrupted.ack('fixture-theme')
++  await handoff
++  expect(interrupted.documentElement.dataset.dshStartupRelease).toBe('failed')
++  expect(interrupted.cover.remove).toHaveBeenCalledOnce()
++})

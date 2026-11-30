@@ -1,0 +1,68 @@
+{
+  "name": "dsh-theme-endfield-echoes",
+  "version": "0.8.2",
+  "description": "终末回响 · 镌宇留声 — an Endfield-inspired concert theme for DeepSeek Harness.",
+  "license": "MIT",
+  "author": "Endfield Echoes theme contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Starmeteo/dsh-theme-endfield-echoes.git",
+    "directory": "plugin"
+  },
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./assets/icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./assets/*": "./assets/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "client.js",
+    "index.js",
+    "assets/icon.svg",
+    "assets/img/stage-*.png",
+    "assets/img/record-texture*.png",
+    "assets/chapters",
+    "assets/covers",
+    "assets/audio",
+    "assets/fonts",
+    "cordis.patch.yml",
+    "docs/DETAIL.md",
+    "locale",
+    "scripts",
+    "src",
+    "README.md",
+    "NOTICE.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/smoke-test.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "theme",
+    "endfield",
+    "arknights"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  }
+}

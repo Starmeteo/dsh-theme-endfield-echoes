@@ -1,0 +1,70 @@
+{
+  "order": ["engine", "mortals", "self", "nature", "life"],
+  "items": {
+    "engine": {
+      "index": "01",
+      "zh": "机械之声",
+      "en": "Voice of Machinery",
+      "roleZh": "卡缪",
+      "roleEn": "Camille",
+      "cover": "covers/engine.jpg",
+      "card": "chapters/engine.png",
+      "idle": "chapters/engine-idle.png",
+      "emblem": "chapters/engine-emblem.png",
+      "emblemIdle": "chapters/engine-emblem-idle.png",
+      "audio": "audio/engine.mp3"
+    },
+    "mortals": {
+      "index": "02",
+      "zh": "尘世之声",
+      "en": "Voice of Mortals",
+      "roleZh": "庄方宜",
+      "roleEn": "Zhuang Fangyi",
+      "cover": "covers/mortals.jpg",
+      "card": "chapters/mortals.png",
+      "idle": "chapters/mortals-idle.png",
+      "emblem": "chapters/mortals-emblem.png",
+      "emblemIdle": "chapters/mortals-emblem-idle.png",
+      "audio": "audio/mortals.mp3"
+    },
+    "self": {
+      "index": "03",
+      "zh": "自我之声",
+      "en": "Voice of Self",
+      "roleZh": "佩丽卡",
+      "roleEn": "Perlica",
+      "cover": "covers/self.jpg",
+      "card": "chapters/self.png",
+      "idle": "chapters/self-idle.png",
+      "emblem": "chapters/self-emblem.png",
+      "emblemIdle": "chapters/self-emblem-idle.png",
+      "audio": "audio/self.mp3"
+    },
+    "nature": {
+      "index": "04",
+      "zh": "自然之声",
+      "en": "Voice of Nature",
+      "roleZh": "莱万汀",
+      "roleEn": "Laevatain",
+      "cover": "covers/nature.jpg",
+      "card": "chapters/nature.png",
+      "idle": "chapters/nature-idle.png",
+      "emblem": "chapters/nature-emblem.png",
+      "emblemIdle": "chapters/nature-emblem-idle.png",
+      "audio": "audio/nature.mp3"
+    },
+    "life": {
+      "index": "05",
+      "zh": "生灵之声",
+      "en": "Voice of Life",
+      "roleZh": "陈千语",
+      "roleEn": "Chen Qianyu",
+      "cover": "covers/life.jpg",
+      "card": "chapters/life.png",
+      "idle": "chapters/life-idle.png",
+      "emblem": "chapters/life-emblem.png",
+      "emblemIdle": "chapters/life-emblem-idle.png",
+      "audio": "audio/life.mp3"
+    }
+  }
+}

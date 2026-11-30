@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-ef-accent="brass" data-ef-paper="warm" data-ef-cut="tight" data-ef-ground="plain" data-ef-density="standard" data-ef-motion="calm">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>终末回响 · DSH 主题原型</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="sidebar.css">
+  <link rel="stylesheet" href="intro.css">
+  <script src="sound.js" defer></script>
+  <script src="intro.js" defer></script>
+  <script src="prototype.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <button type="button" class="icon-button nav-trigger" id="toggle-nav" aria-controls="sidebar" aria-expanded="false" aria-label="打开会话侧栏" title="会话侧栏"><span class="icon menu" aria-hidden="true"></span></button>
+      <span class="record-mark" aria-hidden="true"></span>
+      <div class="brand"><strong>终末回响</strong><span lang="en">ENDFIELD ECHOES</span></div>
+    </div>
+    <span class="demo-label">DSH 主题原型</span>
+    <div class="topbar-actions">
+      <button type="button" class="top-action audio-trigger" id="global-audio" title="播放音乐" aria-label="播放音乐" hidden><span aria-hidden="true" id="global-audio-symbol">♪</span></button>
+      <button type="button" class="top-action" id="appearance" aria-controls="appearance-menu" aria-expanded="false"><span class="icon sun" aria-hidden="true"></span><span id="appearance-label">深色</span></button>
+      <div class="appearance-menu" id="appearance-menu" role="group" aria-label="外观" hidden>
+        <button type="button" data-appearance="dark" aria-pressed="true">深色</button>
+        <button type="button" data-appearance="light" aria-pressed="false">浅色</button>
+        <button type="button" data-appearance="system" aria-pressed="false">跟随系统</button>
+      </div>
+      <button type="button" class="top-action" id="toggle-chapters" aria-controls="chapters" aria-expanded="true"><span class="icon tracks" aria-hidden="true"></span><span>篇章</span></button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar" aria-label="会话侧栏">
+      <div class="side-top">
+        <span class="section-kicker" lang="en">// WORKSPACE</span>
+        <h2>工作区</h2>
+        <button type="button" class="action new-session cut" id="new-session"><span aria-hidden="true">＋</span> 新会话</button>
+        <label class="search">
+          <span class="icon magnify" aria-hidden="true"></span>
+          <input type="search" id="session-filter" placeholder="搜索会话" aria-label="搜索会话" aria-controls="session-list" aria-keyshortcuts="Control+K Meta+K">
+          <kbd>⌘ / Ctrl K</kbd>
+        </label>
+      </div>
+      <nav class="sessions" aria-label="近期会话">
+        <h3>近期会话</h3>
+        <div id="session-list"></div>
+        <p id="no-sessions" hidden>没有匹配的会话</p>
+      </nav>
+      <footer class="side-footer"><span class="workspace-mark" aria-hidden="true">D</span><span><strong>设计工作区</strong><small>本地原型</small></span></footer>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="main-bar">
+        <div class="breadcrumb"><span>设计工作区</span><span aria-hidden="true">/</span><strong id="session-title" tabindex="-1">新会话</strong></div>
+        <div class="main-actions"><button type="button" class="minor-action" id="show-sample">查看长对话 <span aria-hidden="true">↗</span></button></div>
+      </header>
+      <div class="main-body" id="main-scroll">
+        <section class="stage" id="stage" aria-labelledby="stage-title">
+          <picture class="stage-picture">
+            <source media="(max-width: 650px)" srcset="../plugin/assets/img/stage-mobile.png">
+            <img src="../plugin/assets/img/stage-desktop.png" alt="五位角色站在星空舞台上，背后是金色唱片装置">
+          </picture>
+          <div class="stage-title">
+            <div class="stage-caption" lang="en"><span></span>COSMIC WHISPERS</div>
+            <h1 id="stage-title">镌宇留声</h1>
+          </div>
+        </section>
+        <section class="conversation" id="conversation" aria-label="对话消息" hidden></section>
+      </div>
+      <div class="composer-dock">
+        <form class="composer" id="composer">
+          <label class="sr-only" for="draft">编写消息</label>
+          <textarea id="draft" rows="2" placeholder="说说你想一起完成什么…"></textarea>
+          <div class="composer-actions">
+            <details class="model-picker">
+              <summary id="model-choice"><span id="model-choice-label">DeepSeek V4</span><span aria-hidden="true">⌄</span></summary>
+              <div class="model-options" aria-label="原型模型选项">
+                <button type="button" data-model="DeepSeek V4">DeepSeek V4</button>
+                <button type="button" data-model="DeepSeek V4 · 深度思考">DeepSeek V4 · 深度思考</button>
+              </div>
+            </details>
+            <button type="button" class="composer-tool" id="attach" title="添加本地文件" aria-label="添加本地文件"><span aria-hidden="true">＋</span></button>
+            <input type="file" id="attachment" hidden>
+            <span class="attachment-chip" id="attachment-chip" hidden>
+              <span class="attachment-name" id="attachment-name" aria-live="polite"></span>
+              <button type="button" id="remove-attachment" title="移除附件" aria-label="移除附件">×</button>
+            </span>
+            <span class="composer-spacer"></span>
+            <span class="enter-note">Enter 发送</span>
+            <button class="action send cut" id="send" type="submit" disabled><span id="send-label">发送</span><span class="send-icon" aria-hidden="true">↑</span></button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <aside class="chapters" id="chapters" aria-label="演出篇章">
+      <header class="chapters-header">
+        <div><span class="section-kicker" lang="en">// PROGRAMME</span><h2>演出篇章</h2></div>
+        <button type="button" class="icon-button" id="close-chapters" title="关闭篇章" aria-label="关闭篇章"><span class="icon close" aria-hidden="true"></span></button>
+      </header>
+      <figure class="record-deck" id="record-deck" aria-hidden="true">
+        <span class="record-sleeve" id="record-sleeve">
+          <img id="chapter-cover" alt="" src="../plugin/assets/covers/self.jpg" width="893" height="893">
+        </span>
+      </figure>
+      <div class="chapter-list" id="chapter-list" role="group" aria-label="选择篇章">
+        <button type="button" class="chapter-item" data-chapter="engine" aria-pressed="false"><span>01</span><strong>机械之声</strong></button>
+        <button type="button" class="chapter-item" data-chapter="mortals" aria-pressed="false"><span>02</span><strong>尘世之声</strong></button>
+        <button type="button" class="chapter-item" data-chapter="self" aria-pressed="true"><span>03</span><strong>自我之声</strong></button>
+        <button type="button" class="chapter-item" data-chapter="nature" aria-pressed="false"><span>04</span><strong>自然之声</strong></button>
+        <button type="button" class="chapter-item" data-chapter="life" aria-pressed="false"><span>05</span><strong>生灵之声</strong></button>
+      </div>
+      <footer class="chapters-footer">
+        <section class="chapter-sound" aria-label="篇章配乐">
+          <div class="track-player">
+            <button type="button" class="track-toggle" id="track-toggle" aria-label="播放音乐" title="播放音乐"><span id="track-symbol" aria-hidden="true">▶</span></button>
+            <div class="track-meta">
+              <strong id="track-name">自我之声</strong>
+              <small id="track-origin">互动站配乐 · 佩丽卡</small>
+            </div>
+          </div>
+          <label class="track-volume">
+            <span>音量</span>
+            <input id="track-volume" type="range" min="0" max="100" value="30" aria-label="配乐音量">
+          </label>
+          <div class="track-actions">
+            <button type="button" class="minor-action" id="choose-track">为本章选音频</button>
+            <button type="button" class="minor-action" id="clear-track" hidden>恢复官网配乐</button>
+            <input type="file" id="track-file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.opus" hidden>
+          </div>
+          <p id="track-status" class="track-status" hidden></p>
+          <audio id="chapter-audio" preload="none" loop></audio>
+        </section>
+        <button type="button" class="intro-preview" id="preview-intro"><span class="intro-preview-mark" aria-hidden="true">✦</span> 预演启动动画 <span aria-hidden="true">↗</span></button>
+      </footer>
+    </aside>
+    <button type="button" class="scrim" id="scrim" aria-label="关闭侧栏" hidden></button>
+  </div>
+  <p class="sr-only" id="status" role="status"></p>
+  <p class="sr-only" id="audio-status" role="status"></p>
+</body>
+</html>

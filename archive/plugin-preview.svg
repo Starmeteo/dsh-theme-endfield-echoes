@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-label="Endfield Echoes theme preview">
+  <title>Endfield Echoes theme preview</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1a17"/>
+      <stop offset="1" stop-color="#0f0e0c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2d18a"/>
+      <stop offset="1" stop-color="#b98c3f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e6bf75" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#e6bf75" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="640" height="300" fill="url(#sky)"/>
+  <circle cx="470" cy="118" r="118" fill="url(#glow)"/>
+
+  <!-- record -->
+  <g transform="translate(470 118)">
+    <circle r="96" fill="#141311" stroke="#7d6636" stroke-width="1.5"/>
+    <g fill="none" stroke="#e6bf75" stroke-opacity="0.35">
+      <circle r="80"/>
+      <circle r="66"/>
+      <circle r="52"/>
+      <circle r="38"/>
+    </g>
+    <circle r="18" fill="#f3ead8"/>
+    <circle r="6" fill="#141311"/>
+    <path d="M0 -108v14M108 0h-14M0 108v-14M-108 0h14" stroke="#d8a54a" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- stage rail with five chapter ticks -->
+  <g stroke="url(#gold)" stroke-width="2" stroke-linecap="round">
+    <path d="M56 232h196"/>
+    <path d="M56 238h132" stroke-opacity="0.45" stroke-width="1"/>
+  </g>
+  <g fill="#d8a54a">
+    <circle cx="72" cy="232" r="3.5"/>
+    <rect x="108" y="226" width="7" height="3.5" rx="1.75"/>
+    <rect x="140" y="226" width="7" height="3.5" rx="1.75" fill-opacity="0.7"/>
+    <rect x="172" y="226" width="7" height="3.5" rx="1.75" fill-opacity="0.45"/>
+    <rect x="204" y="226" width="7" height="3.5" rx="1.75" fill-opacity="0.25"/>
+  </g>
+
+  <!-- left rail -->
+  <g fill="#cfc6b2">
+    <rect x="56" y="60" width="118" height="7" rx="3.5" fill-opacity="0.9"/>
+    <rect x="56" y="82" width="88" height="5" rx="2.5" fill-opacity="0.45"/>
+    <rect x="56" y="100" width="96" height="5" rx="2.5" fill-opacity="0.3"/>
+    <rect x="56" y="118" width="74" height="5" rx="2.5" fill-opacity="0.3"/>
+  </g>
+  <rect x="48" y="74" width="3" height="22" rx="1.5" fill="#eac27d"/>
+
+  <!-- composer card -->
+  <rect x="212" y="196" width="216" height="58" rx="6" fill="#1e1d19" stroke="#423c30"/>
+  <rect x="212" y="196" width="34" height="2" fill="#d3aa66"/>
+  <rect x="228" y="218" width="150" height="5" rx="2.5" fill="#b4ac9b" fill-opacity="0.7"/>
+  <rect x="228" y="234" width="86" height="5" rx="2.5" fill="#b4ac9b" fill-opacity="0.35"/>
+  <rect x="372" y="230" width="42" height="14" rx="3" fill="#e6bf75"/>
+</svg>

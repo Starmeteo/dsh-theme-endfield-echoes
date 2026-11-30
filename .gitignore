@@ -1,0 +1,11 @@
+# 构建缓存与本地草稿
+.cache/
+.recon/
+plugin/assets/intro/
+/plugin/*.tgz
+node_modules/
+node_modules
+archive/launcher/bin/
+*.log
+.DS_Store
+Thumbs.db

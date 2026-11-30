@@ -1,0 +1,55 @@
+/* DSH removes the spinner when it renders its failure details. */
+[data-dsh-boot]:has([data-dsh-boot-spinner]) {
+  --dsw-alias-label-primary: #f4e9d3;
+  --dsw-alias-label-tertiary: #c9bda4;
+  --dsw-alias-brand-primary: #e6bd71;
+  --dsw-alias-border-l2: #69583a;
+  color-scheme: dark;
+  /* NEXT gives the default boot background !important before loading plugins. */
+  background: radial-gradient(ellipse at 50% 43%, #25221e, #171615 54%, #111110) !important;
+}
+
+[data-dsh-boot] > :has(> [data-dsh-boot-spinner]) {
+  gap: 18px;
+  text-align: center;
+}
+
+[data-dsh-boot] > :has(> [data-dsh-boot-spinner]) > :has(+ [data-dsh-boot-spinner]) {
+  order: 1;
+  font-size: 0;
+  letter-spacing: 0;
+}
+
+[data-dsh-boot] > :has(> [data-dsh-boot-spinner]) > :has(+ [data-dsh-boot-spinner])::before {
+  content: "终末回响";
+  display: block;
+  color: #f4e9d3;
+  font: 650 clamp(26px, 5vw, 36px)/1.2 "Microsoft YaHei UI", system-ui, sans-serif;
+  letter-spacing: .12em;
+  text-indent: .12em;
+}
+
+[data-dsh-boot] [data-dsh-boot-spinner] {
+  order: 0;
+  width: 56px;
+  height: 56px;
+  border-width: 1px;
+  box-shadow: inset 0 0 0 5px #201e1a, inset 0 0 0 6px #4b402f;
+  animation-duration: 2.4s;
+}
+
+[data-dsh-boot] [data-dsh-boot-spinner]::after {
+  inset: -1px;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 0);
+}
+
+[data-dsh-boot] [data-dsh-boot-spinner] + * { order: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-dsh-boot] [data-dsh-boot-spinner] { animation: none; }
+}
+
+@media (forced-colors: active) {
+  [data-dsh-boot]:has([data-dsh-boot-spinner]) { background: Canvas !important; }
+  [data-dsh-boot] > :has(> [data-dsh-boot-spinner]) > :has(+ [data-dsh-boot-spinner])::before { color: CanvasText; }
+}
