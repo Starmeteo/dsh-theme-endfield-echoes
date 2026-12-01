@@ -11,7 +11,7 @@
 | `assets/chapters/*` | 五个篇章的卡图与章标 | 鹰角网络 |
 | `assets/covers/*.jpg` | 五个篇章的方形封面 | 鹰角网络 |
 | `assets/audio/*.mp3` | 五章官方配乐 | 鹰角网络 |
-| `assets/intro/`（本地素材） | 开场预告片段及悬停彩帧 | 鹰角网络 |
+| `assets/intro/opening.mp4`、`assets/intro/color.webp` | 随插件提供的开场预告片段及悬停彩帧 | 鹰角网络 |
 | `assets/fonts/*` | Saira 字体 | SIL Open Font License 1.1（见 `assets/fonts/Saira-OFL.txt`） |
 
 ## 使用范围

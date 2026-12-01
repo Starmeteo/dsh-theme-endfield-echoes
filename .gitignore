@@ -1,7 +1,9 @@
 # 构建缓存与本地草稿
 .cache/
 .recon/
-plugin/assets/intro/
+/plugin/assets/intro/*
+!/plugin/assets/intro/opening.mp4
+!/plugin/assets/intro/color.webp
 /plugin/*.tgz
 node_modules/
 node_modules

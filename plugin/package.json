@@ -1,6 +1,6 @@
 {
   "name": "dsh-theme-endfield-echoes",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "终末回响 · 镌宇留声 — an Endfield-inspired concert theme for DeepSeek Harness.",
   "license": "MIT",
   "author": "Endfield Echoes theme contributors",
@@ -28,6 +28,8 @@
     "assets/chapters",
     "assets/covers",
     "assets/audio",
+    "assets/intro/opening.mp4",
+    "assets/intro/color.webp",
     "assets/fonts",
     "cordis.patch.yml",
     "docs/DETAIL.md",
@@ -40,7 +42,8 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/smoke-test.mjs"
+    "test": "node scripts/smoke-test.mjs",
+    "check:pack": "node scripts/check-pack.mjs"
   },
   "keywords": [
     "dsh",
