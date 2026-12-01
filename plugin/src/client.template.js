@@ -41,6 +41,13 @@ window.__ModuleLoader__.load({
         defaultWorkspace: '默认工作区',
         replay: '立即预演', sound: '官网配乐', local: '本地音频', close: '关闭篇章',
         audioFailed: '音频无法播放。请重试或选择本地音频。', coverFailed: '封面加载失败，请重试。',
+        context: '上下文', spectrum: '输入框音频频谱', systemSound: '响应系统声音',
+        systemSoundHint: '开启后会响应电脑里正在播放的音乐和视频。本次窗口有效，关闭后恢复跟随篇章配乐。',
+        systemSoundUnavailable: '此功能需要 Windows x64 版 DSH NEXT。',
+        systemSoundStarting: '正在连接系统声音…', systemSoundReady: '正在响应系统声音。',
+        systemSoundFailed: '无法读取系统声音，频谱已恢复跟随篇章配乐。可重新开启。',
+        systemSoundUnloaded: '当前宿主尚未加载系统声音服务。请完全退出并重新打开 DSH NEXT，再开启此项。',
+        systemSoundBusy: '系统声音正在另一个窗口使用。关闭那个窗口里的开关后再试。',
         introTitle: '篇章开场', starting: '正在载入 DSH', preparing: '正在准备舞台', chooseFigure: '选择一位人物', eventName: '终末回响', eventTitle: '镌宇留声',
       },
       en: {
@@ -56,6 +63,13 @@ window.__ModuleLoader__.load({
         defaultWorkspace: 'Default workspace',
         replay: 'Preview now', sound: 'Official track', local: 'Local audio', close: 'Close chapters',
         audioFailed: 'Could not play audio. Try again or choose a local file.', coverFailed: 'Could not load the cover. Try again.',
+        context: 'Context', spectrum: 'Composer spectrum', systemSound: 'React to system audio',
+        systemSoundHint: 'Responds to music and video playing on this PC. This window only. Turn off to follow chapter music.',
+        systemSoundUnavailable: 'This feature requires DSH NEXT for Windows x64.',
+        systemSoundStarting: 'Connecting to system audio…', systemSoundReady: 'Responding to system audio.',
+        systemSoundFailed: 'System audio is unavailable. The spectrum is following chapter music again. Turn on to retry.',
+        systemSoundUnloaded: 'The host has not loaded the system audio service. Quit and reopen DSH NEXT, then turn this back on.',
+        systemSoundBusy: 'System audio is in use in another window. Turn it off there and try again.',
         introTitle: 'Chapter intro', starting: 'Starting DSH', preparing: 'Preparing the stage', chooseFigure: 'Choose a performer', eventName: 'Cosmic Whispers', eventTitle: 'Resonantia',
       },
     }
@@ -79,7 +93,7 @@ window.__ModuleLoader__.load({
 
     let state = {
       ...prefs, language: 'zh', playing: false, audioError: false, coverError: false,
-      sheet: false, introChapter: null, introWaiting: false,
+      sheet: false, introChapter: null, introWaiting: false, systemAudioState: 'off',
     }
     const listeners = new Set()
     const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn) }
@@ -118,6 +132,7 @@ window.__ModuleLoader__.load({
     async function startPlayback() {
       const request = ++playbackRequest
       const element = ensureAudio()
+      prepareThemeAnalysis(element)
       element.volume = state.volume
       const source = trackSource(state.chapter)
       if (element.src !== source || element.error) element.src = source
@@ -444,6 +459,27 @@ window.__ModuleLoader__.load({
             onClick: () => { close?.(); previewIntro() },
           }, text.replay),
         ),
+        h('fieldset', { className: 'ef-intro-options' },
+          h('legend', null, text.spectrum),
+          h('label', { className: 'ef-setting-row ef-intro-option' },
+            h('span', { className: 'ef-option-copy' },
+              h('strong', { id: prefix + '-system-sound' }, text.systemSound),
+              h('small', { id: prefix + '-system-sound-hint' },
+                systemAudioAvailable() ? text.systemSoundHint : text.systemSoundUnavailable)),
+            h('input', {
+              type: 'checkbox', role: 'switch',
+              checked: current.systemAudioState === 'starting' || current.systemAudioState === 'ready',
+              disabled: !systemAudioAvailable(),
+              'aria-labelledby': prefix + '-system-sound',
+              'aria-describedby': prefix + '-system-sound-hint',
+              onChange: (event) => event.target.checked ? void startSystemAudio() : stopSystemAudio(),
+            }),
+          ),
+          current.systemAudioState !== 'off' && h('p', { role: 'status' }, {
+            starting: text.systemSoundStarting, ready: text.systemSoundReady, failed: text.systemSoundFailed,
+            unloaded: text.systemSoundUnloaded, busy: text.systemSoundBusy,
+          }[current.systemAudioState]),
+        ),
       )
     }
 
@@ -518,7 +554,7 @@ window.__ModuleLoader__.load({
       }))
     }
 
-    __ENSEMBLE_RUNTIME__
+    __CLIENT_RUNTIME__
 
     // ---------------------------------------------------------------- apply
 
@@ -539,6 +575,35 @@ window.__ModuleLoader__.load({
       })
       observer.observe(document.body, { childList: true, subtree: true })
       return () => observer.disconnect()
+    }
+
+    function limitSessionTitleScroll() {
+      const selector = '[data-slot="sidebar"]:has([class$="_brandIdentity"]) [role="treeitem"][data-row-key^="session:"][aria-selected]'
+      const onPointerTransition = (event) => {
+        const leaving = event.type === 'pointerout'
+        const next = leaving ? event.relatedTarget : event.target
+        const previous = leaving ? event.target : event.relatedTarget
+        const row = next instanceof Element && next.closest(selector)
+        if (!row || event.pointerType === 'touch') return
+        if (previous instanceof Node && row.contains(previous)) return
+
+        const title = row.querySelector(':scope > span[class$="_title"]')
+        if (!title || Object.hasOwn(title, 'scrollWidth')) return
+        const travel = row.ariaSelected === 'true' ? 0 : 18
+        const width = title.clientWidth + travel
+        if (title.scrollWidth <= width) return
+
+        // NEXT can dispatch row entry from either side of the pointer transition.
+        // Cap its one geometry read, then restore the native property after dispatch.
+        Object.defineProperty(title, 'scrollWidth', { configurable: true, value: width })
+        setTimeout(() => { delete title.scrollWidth }, 0)
+      }
+      document.addEventListener('pointerover', onPointerTransition, true)
+      document.addEventListener('pointerout', onPointerTransition, true)
+      return () => {
+        document.removeEventListener('pointerover', onPointerTransition, true)
+        document.removeEventListener('pointerout', onPointerTransition, true)
+      }
     }
 
     function apply(ctx) {
@@ -567,7 +632,9 @@ window.__ModuleLoader__.load({
           const resetTokens = ctx.theme.overrideTokens(PKG, TOKENS)
           document.head.appendChild(sheet)
           document.body.classList.add('ef-active')
+          const removeTitleScrollLimit = limitSessionTitleScroll()
           removeTheme = () => {
+            removeTitleScrollLimit()
             sheet.remove()
             document.body.classList.remove('ef-active')
             resetTokens()
@@ -597,6 +664,17 @@ window.__ModuleLoader__.load({
         HeaderControls,
       ))
 
+      ctx.slots.inject('conversation.input.right', () => ctx.slots.register(
+        {
+          name: 'conversation.input.right', id: PKG + '-spectrum', order: 100,
+          inject: (sessionId) => {
+            const session = sessionId && ctx.get?.('sessions')?.scope?.(sessionId)
+            return { triggerController: session ? ctx.get?.('inputTriggers')?.sessionOf?.(session) : undefined }
+          },
+        },
+        ComposerSpectrumSeat,
+      ))
+
       ctx.slots.inject('settings.section', () => ctx.slots.register(
         { name: 'settings.section', id: PKG, order: 120, label: () => COPY[hostLanguage(ctx.locale)].settings },
         SettingsSection,
@@ -607,18 +685,25 @@ window.__ModuleLoader__.load({
         Overlays,
       ))
 
-      ctx.effect(() => () => {
-        selectionRequest++
-        stopPlayback()
-        if (audio) {
-          audio.removeAttribute('src')
-          audio.load()
-          audio = undefined
+      ctx.effect(() => {
+        const endSharedAudio = () => stopSystemAudio()
+        window.addEventListener?.('pagehide', endSharedAudio)
+        return () => {
+          window.removeEventListener?.('pagehide', endSharedAudio)
+          selectionRequest++
+          stopSystemAudio()
+          stopPlayback()
+          disposeThemeAnalysis()
+          if (audio) {
+            audio.removeAttribute('src')
+            audio.load()
+            audio = undefined
+          }
+          for (const url of localTracks.values()) URL.revokeObjectURL(url)
+          localTracks.clear()
+          covers.clear()
+          patch({ sheet: false, introChapter: null, introWaiting: false, audioError: false, coverError: false })
         }
-        for (const url of localTracks.values()) URL.revokeObjectURL(url)
-        localTracks.clear()
-        covers.clear()
-        patch({ sheet: false, introChapter: null, introWaiting: false, audioError: false, coverError: false })
       })
     }
 

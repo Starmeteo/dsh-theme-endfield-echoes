@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 const root = new URL('../', import.meta.url)
 const read = (name, encoding = 'utf8') => readFile(new URL(name, root), encoding)
 
-const [template, ensemble, cinematography, cast, video, stageEffects, stageMotion, chapterCard, targets, palette, css, ensembleCss, videoCss, chapters, manifest] = await Promise.all([
+const [template, ensemble, cinematography, cast, video, stageEffects, stageMotion, chapterCard, targets, palette, css, ensembleCss, videoCss, chapters, manifest, composer, spectrum, composerCss, addMenu] = await Promise.all([
   read('src/client.template.js'),
   read('src/intro-ensemble.js'),
   read('src/intro-cinematography.js'),
@@ -21,22 +21,27 @@ const [template, ensemble, cinematography, cast, video, stageEffects, stageMotio
   read('src/intro-video.css'),
   read('src/chapters.json'),
   read('package.json'),
+  read('src/composer.js'),
+  read('src/composer-spectrum.js'),
+  read('src/composer.css'),
+  read('src/composer-add-menu.js'),
 ])
 
 const name = JSON.parse(manifest).name
 const values = {
   __PKG__: name,
   __TOKENS__: JSON.parse(palette),
-  __STYLES__: [css, ensembleCss, videoCss].join('\n'),
+  __STYLES__: [css, ensembleCss, videoCss, composerCss].join('\n'),
   __CHAPTERS__: JSON.parse(chapters),
   __INTRO_CAST__: JSON.parse(cast),
   __INTRO_VIDEO_TARGETS__: JSON.parse(targets),
 }
-const introSlot = /^    __ENSEMBLE_RUNTIME__$/m
-if (!introSlot.test(template)) throw new Error('Client template is missing its intro runtime slot')
-const intro = [cinematography, ensemble, stageEffects, stageMotion, video, chapterCard].map(source => source.trimEnd()).join('\n\n')
+const runtimeSlot = /^    __CLIENT_RUNTIME__$/m
+if (!runtimeSlot.test(template)) throw new Error('Client template is missing its runtime slot')
+const runtime = [cinematography, ensemble, stageEffects, stageMotion, video, chapterCard, composer, spectrum, addMenu]
+  .map(source => source.trimEnd()).join('\n\n')
 const bundle = template
-  .replace(introSlot, () => intro.replace(/^(?=\S| )/gm, '    '))
+  .replace(runtimeSlot, () => runtime.replace(/^(?=\S| )/gm, '    '))
   .replace(/__PKG__|__TOKENS__|__STYLES__|__CHAPTERS__|__INTRO_CAST__|__INTRO_VIDEO_TARGETS__/g, key => JSON.stringify(values[key]))
 // The registration id must be the bare package name; a quoted placeholder inside
 // a quoted string would register a different id and the browser row never binds.

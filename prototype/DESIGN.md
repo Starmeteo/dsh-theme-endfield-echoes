@@ -8,8 +8,6 @@
 
 打开[交互原型](index.html)，可切换篇章、外观和会话。「查看长对话」直接打开带代码和表格的阅读样例。原型中输入与发送使用本地演示回复。
 
-[静态首页截图](previews/desktop-home.png) · [唱片切章实录](previews/chapter-transition.gif) · [开场常态与悬停](previews/intro-comparison.png)
-
 ## 工作区
 
 | 区域 | 新会话 | 阅读与续写 |

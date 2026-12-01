@@ -10,11 +10,19 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Echoes HarmonyOS Sans";
+  src: url("__EF_MEDIA_ROOT__fonts/HarmonyOS-Sans-SC-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
 /* ---------------------------------------------------------------- ground */
 
 body.ef-active {
   --ef-record: var(--ef-record-light);
   --ef-display: "Echoes Saira", "Microsoft YaHei UI", system-ui, sans-serif;
+  --ef-quick-wash: light-dark(#b99d6e23, #d2b27e15);
   background: var(--ef-paper) var(--ef-record) center / cover fixed no-repeat;
 }
 
@@ -45,69 +53,67 @@ body.ef-active[data-ds-dark-theme] { --ef-record: var(--ef-record-dark); }
 }
 
 .ef-active [data-slot="sidebar"] [class$="_logoRow"]:has([class$="_brandIdentity"]) {
+  min-block-size: 64px;
+  box-sizing: border-box;
   padding-block: 2px;
+  overflow: visible;
 }
 
 .ef-active [data-slot="sidebar"] :is(button, span):has(> [class$="_brandIdentity"]) {
   container: ef-brand-slot / size;
   align-self: stretch;
+  overflow: visible;
 }
 
+/* Paint over the expanded brand while keeping the host's button and layout. */
 .ef-active [data-slot="sidebar"] [class$="_brandIdentity"] {
-  width: min(100%, 280px);
+  position: relative;
+  width: 100%;
   height: 100%;
-  gap: clamp(5px, 5cqw, 13px);
+  container-type: inline-size;
+  --ef-brand-orbit-width: min(178cqw, 404px);
+  --ef-brand-orbit-left: -16px;
 }
 
-.ef-active [data-slot="sidebar"] [class$="_brandMark"] {
-  box-sizing: border-box;
-  width: min(21cqw, 92cqh, 46px);
-  aspect-ratio: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--ef-track);
-  border-radius: 50%;
-  background: var(--ef-panel);
-  color: var(--ef-ink);
+.ef-active [data-slot="sidebar"] [class$="_brandIdentity"] > :is([class$="_brandMark"], [class$="_brandName"]) {
+  visibility: hidden;
 }
 
-.ef-active [data-slot="sidebar"] [class$="_brandMark"] svg { width: 70%; height: auto; }
-
-.ef-active [data-slot="sidebar"] [class$="_brandName"] {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
-  height: auto;
-  min-width: 0;
-  flex: 1;
-  max-width: 174px;
-  color: var(--ef-muted);
-  font-size: 10px;
-  line-height: 12px;
+.ef-active [data-slot="sidebar"] [class$="_brandIdentity"]::before,
+.ef-active [data-slot="sidebar"] [class$="_brandIdentity"]::after {
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
 }
 
-.ef-active [data-slot="sidebar"] [class$="_brandName"]::before {
-  content: "终末回响";
-  color: var(--ef-ink);
-  font: 800 min(16cqw, 54cqh, 31px)/1.04 "Microsoft YaHei UI", "PingFang SC", sans-serif;
-  white-space: nowrap;
+.ef-active [data-slot="sidebar"] [class$="_brandIdentity"]::before {
+  content: "";
+  left: var(--ef-brand-orbit-left);
+  width: var(--ef-brand-orbit-width);
+  aspect-ratio: 1539 / 439;
+  translate: 0 -61%;
+  background: url("__EF_MEDIA_ROOT__img/brand-orbit.png") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, black 60.5%, transparent 62%);
 }
 
-.ef-active [data-slot="sidebar"] [class$="_brandName"] svg {
-  display: block;
-  width: min(100%, 222cqh, 129px);
-  height: auto;
+.ef-active [data-slot="sidebar"] [class$="_brandIdentity"]::after {
+  content: "DSH" / "";
+  left: calc(var(--ef-brand-orbit-left) + var(--ef-brand-orbit-width) * .2482);
+  translate: 0 -50%;
+  color: white;
+  font: 700 clamp(21px, 14.25cqw, 34px)/1 "Echoes HarmonyOS Sans", system-ui, sans-serif;
+  letter-spacing: -.04em;
+  text-shadow: 0 0 .13em #0a0805, 0 0 .22em #0a0805, 0 0 .34em #0a0805;
 }
 
 /* Clip only the fill. The native button, shortcut and focus ring keep their bounds. */
 .ef-active [data-slot="sidebar"] button[class$="_newSession"]:has([class*="_newSessionLabel "]) {
+  --ef-new-session-cut: 8px;
   isolation: isolate;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #241d13;
+  color: var(--ef-new-session-text, #241d13);
   font: 690 14px/22px var(--ef-display);
 }
 
@@ -117,28 +123,28 @@ body.ef-active[data-ds-dark-theme] { --ef-record: var(--ef-record-dark); }
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: #dfbd7c;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  background: var(--ef-new-session-face, #dfbd7c);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--ef-new-session-cut)), calc(100% - var(--ef-new-session-cut)) 100%, 0 100%);
 }
 
 @media (hover: hover) {
   .ef-active [data-slot="sidebar"] button[class$="_newSession"]:has([class*="_newSessionLabel "]):hover::before {
-    background: #eed19b;
+    background: var(--ef-new-session-face, #eed19b);
   }
 }
 
 .ef-active [data-slot="sidebar"] button[class$="_newSession"]:has([class*="_newSessionLabel "]):active::before {
-  background: #caa260;
+  background: var(--ef-new-session-face, #caa260);
 }
 
 .ef-active [data-slot="sidebar"] button[class$="_newSession"]:has([class*="_newSessionLabel "]):focus-visible {
-  outline: 2px solid #302617;
-  outline-offset: -4px;
+  outline: 2px solid var(--ef-new-session-focus, #302617);
+  outline-offset: var(--ef-new-session-focus-offset, -4px);
 }
 
 .ef-active [data-slot="sidebar"] [class$="_newSessionContent"]:has([class*="_newSessionLabel "]) {
   justify-content: flex-start;
-  gap: 8px;
+  gap: var(--ef-new-session-gap, 8px);
 }
 
 .ef-active [data-sidebar-scrollport] nav button[class*="_panelRow"],
@@ -151,6 +157,233 @@ body.ef-active[data-ds-dark-theme] { --ef-record: var(--ef-record-dark); }
   font-weight: 650;
   background-color: var(--ef-sidebar-select);
   box-shadow: inset 3px 0 var(--ef-track);
+}
+
+/* The expanded sidebar shows the brass action and the navigation tracks. */
+@property --ef-new-session-sweep {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@scope (.ef-active [data-slot="sidebar"]:has([class$="_brandIdentity"])) {
+  :scope {
+    --ef-quick-face: color-mix(in srgb, var(--ef-panel), var(--ef-ink) 4%);
+    --ef-quick-border: color-mix(in srgb, var(--ef-line), var(--ef-track) 24%);
+    --ef-new-session-face: linear-gradient(var(--ef-quick-border), var(--ef-quick-border)) bottom / 100% 1px no-repeat, var(--ef-quick-face);
+    --ef-new-session-text: var(--ef-ink);
+    --ef-new-session-focus: var(--ef-track);
+    --ef-new-session-focus-offset: 2px;
+    --ef-new-session-gap: 17px;
+    --ef-quick-ink-on-brass: #2e2416;
+    --ef-quick-brass: color-mix(in srgb, #d6bb88 85%, var(--ef-muted));
+    --ef-quick-rule: light-dark(#978977, #817463);
+    --ef-quick-selection: light-dark(#99713e, #cca973);
+    --ef-quick-travel: cubic-bezier(.2, .7, .24, 1);
+  }
+
+  :scope [data-slot="sidebar.session.action"] > button[class$="_newSession"] {
+    --ef-quick-key-width: 36px;
+    --ef-new-session-lead: 10px;
+    --ef-new-session-tail: 12px;
+    --ef-new-session-icon: 16px;
+    position: relative;
+    padding-inline: var(--ef-new-session-lead) var(--ef-new-session-tail);
+    container-type: inline-size;
+    transition: --ef-new-session-sweep 185ms ease;
+  }
+
+  [data-slot="sidebar.session.action"] > button[class$="_newSession"]::after {
+    --ef-quick-key-cut: calc(6px + (var(--ef-new-session-cut) - 6px) * var(--ef-new-session-sweep));
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    inline-size: calc(var(--ef-quick-key-width) + (100% - var(--ef-quick-key-width)) * var(--ef-new-session-sweep));
+    background: var(--ef-quick-brass);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--ef-quick-key-cut)), calc(100% - var(--ef-quick-key-cut)) 100%, 0 100%);
+    transition: background-color 110ms ease-out;
+    pointer-events: none;
+  }
+
+  [data-slot="sidebar.session.action"] [class$="_newSessionContent"] > svg {
+    flex: 0 0 var(--ef-new-session-icon);
+    width: var(--ef-new-session-icon);
+    height: var(--ef-new-session-icon);
+    color: var(--ef-quick-ink-on-brass);
+  }
+
+  [data-slot="sidebar.session.action"] [class*="_newSessionLabel "] {
+    /* Translate the button-sized sweep into the label's local coordinates. */
+    --ef-new-session-button-width: calc(100cqw + var(--ef-new-session-lead) + var(--ef-new-session-tail));
+    --ef-new-session-label-left: calc(var(--ef-new-session-lead) + var(--ef-new-session-icon) + var(--ef-new-session-gap));
+    --ef-new-session-label-edge: calc(var(--ef-quick-key-width) - var(--ef-new-session-label-left) +
+      (var(--ef-new-session-button-width) - var(--ef-quick-key-width)) * var(--ef-new-session-sweep));
+    color: transparent;
+    background-image: linear-gradient(to right,
+      var(--ef-quick-ink-on-brass) calc(var(--ef-new-session-label-edge) - 2px),
+      var(--ef-ink) calc(var(--ef-new-session-label-edge) + 2px));
+    background-clip: text;
+  }
+
+  :scope [data-slot="sidebar.session.action"] > button[class$="_newSession"]:is(:hover, :focus-visible) {
+    --ef-new-session-sweep: 1;
+  }
+
+  [data-slot="sidebar.session.action"] > button[class$="_newSession"]:active::after {
+    background: color-mix(in srgb, var(--ef-quick-brass), var(--ef-quick-ink-on-brass) 15%);
+  }
+
+  [data-slot="sidebar.session.action"] [class$="_newSessionShortcut"] {
+    color: var(--ef-ink);
+  }
+
+  [data-slot="sidebar.session.action"] [class$="_newSessionShortcut"] :is(span, kbd) {
+    color: inherit;
+  }
+
+  [data-slot="sidebar.session.action"] > button[class$="_newSession"]:is(:hover, :focus-visible) [class$="_newSessionShortcut"] {
+    color: var(--ef-quick-ink-on-brass);
+    transition: color 0s 145ms;
+  }
+
+  :scope nav[class$="_panelList"] button[class$="_panelRow"] {
+    position: relative;
+    padding-inline: 10px 34px;
+    gap: 15px;
+    background-color: transparent;
+    color: var(--ef-ink);
+  }
+
+  nav[class$="_panelList"] button[class$="_panelRow"] > [class$="_panelGlyph"] {
+    flex: 0 0 18px;
+    inline-size: 18px;
+    justify-content: center;
+  }
+
+  nav[class$="_panelList"] button[class$="_panelRow"] > [class*="_panelTitle "] {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-inline-size: 0;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  nav[class$="_panelList"] button[class$="_panelRow"] > [class*="_panelTitle "]::after {
+    content: '';
+    flex: 0 1 24px;
+    min-inline-size: 0;
+    box-sizing: border-box;
+    block-size: 4px;
+    border-block: 1px solid var(--ef-quick-rule);
+    mask-image: linear-gradient(90deg, black 20%, transparent);
+    opacity: .45;
+    transition: flex-basis 160ms ease, opacity 160ms ease;
+    pointer-events: none;
+  }
+
+  :scope nav[class$="_panelList"] button[class$="_panelRow"]:is(:hover, :focus-visible, [aria-current="page"], [aria-expanded="true"]) {
+    color: var(--ef-ink);
+    background-color: var(--ef-quick-wash);
+  }
+
+  :scope nav[class$="_panelList"] button[class$="_panelRow"][aria-current="page"] {
+    box-shadow: none;
+    font-weight: 650;
+  }
+
+  nav[class$="_panelList"] button[class$="_panelRow"][aria-current="page"]::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: calc(50% - 6px);
+    inline-size: 3px;
+    block-size: 12px;
+    background: var(--ef-quick-selection);
+    pointer-events: none;
+  }
+
+  nav[class$="_panelList"] button[class$="_panelRow"]:is(:hover, :focus-visible, [aria-current="page"], [aria-expanded="true"]) > [class*="_panelTitle "]::after {
+    flex-basis: 70px;
+    opacity: .85;
+  }
+
+  nav[class$="_panelList"] button[class$="_panelRow"][aria-current="page"] > [class*="_panelTitle "]::after {
+    border-color: var(--ef-quick-selection);
+  }
+
+  nav[class$="_panelList"] [class$="_moreAnchor"] > button[class$="_panelRow"][aria-haspopup="menu"]::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 14px;
+    top: calc(50% - 4px);
+    inline-size: 6px;
+    block-size: 6px;
+    border-inline-end: 1px solid var(--ef-muted);
+    border-block-end: 1px solid var(--ef-muted);
+    rotate: 45deg;
+    transition: rotate 160ms ease;
+    pointer-events: none;
+  }
+
+  nav[class$="_panelList"] [class$="_moreAnchor"] > button[class$="_panelRow"][aria-expanded="true"]::after {
+    rotate: 225deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="sidebar.session.action"] button[class$="_newSession"],
+    [data-slot="sidebar.session.action"] button[class$="_newSession"]::after,
+    [data-slot="sidebar.session.action"] button[class$="_newSession"] [class$="_newSessionShortcut"],
+    nav[class$="_panelList"] button[class$="_panelRow"]::after,
+    nav[class$="_panelList"] [class*="_panelTitle "]::after {
+      transition: none !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="sidebar.session.action"] [class*="_newSessionLabel "] {
+      color: ButtonText;
+      background-image: none;
+    }
+  }
+}
+
+/* This menu is mounted outside the sidebar. Its action slot identifies it. */
+body.ef-active > [role="menu"]:has([data-slot="sidebar.panellist.actions"]) {
+  box-sizing: border-box;
+  padding: 4px;
+  color: var(--ef-ink);
+  background: light-dark(#eee8df, #2c2822);
+  border: 1px solid light-dark(#c8c0b3, #474136);
+  border-radius: 9px;
+  box-shadow: 0 4px 14px #0d090518;
+}
+
+body.ef-active > [role="menu"]:has([data-slot="sidebar.panellist.actions"]) > [class*="_material_"] {
+  background: none;
+  backdrop-filter: none;
+}
+
+body.ef-active > [role="menu"] [data-slot="sidebar.panellist.actions"] [role="menuitem"] {
+  box-sizing: border-box;
+  min-block-size: 33px;
+  block-size: 33px;
+  padding: 0 8px;
+  gap: 8px;
+  border-radius: 5px;
+  background-color: transparent;
+  font-size: 13px;
+}
+
+body.ef-active > [role="menu"] [data-slot="sidebar.panellist.actions"] [role="menuitem"]:is(:hover, :focus-visible) {
+  background-color: var(--ef-quick-wash);
+}
+
+body.ef-active > [role="menu"] [data-slot="sidebar.panellist.actions"] [class*="_itemIcon_"] {
+  flex: 0 0 16px;
+  inline-size: 16px;
+  block-size: 16px;
 }
 
 .ef-active [data-sidebar-scrollport] [data-sidebar-workspace-header] {
@@ -184,6 +417,97 @@ body.ef-active[data-ds-dark-theme] { --ef-record: var(--ef-record-dark); }
 
 .ef-active [data-slot="sidebar"] [data-row-key^="workspace:"] > [class*="_folderActive"] {
   color: var(--ef-accent);
+}
+
+/* Workspace tools and folders keep their native layout and behavior. */
+@scope (.ef-active [data-slot="sidebar"]:has([class$="_brandIdentity"])) {
+
+  :scope [data-sidebar-scrollport] [data-sidebar-workspace-header] {
+    /* The border image paints above the rounded header without changing its box. */
+    --ef-workspace-divider: color-mix(in srgb, var(--ef-track) 70%, var(--ef-line));
+    border-block-start-color: transparent;
+    border-image: linear-gradient(var(--ef-workspace-divider), var(--ef-workspace-divider)) 1 / 1px 0 0 / 6px 0 0;
+  }
+
+  [data-sidebar-workspace-header]:not(:has(button[class$="_searchButton"][aria-expanded="true"])) {
+    margin-block-end: 6px;
+  }
+
+  :scope [data-sidebar-workspace-header] > [class*="_sectionLabel "] {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    flex: 0 1 126px;
+    min-inline-size: 0;
+    block-size: 20px;
+    overflow: visible;
+    color: var(--ef-ink);
+    font: 750 16px/20px "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    white-space: nowrap;
+  }
+
+  [data-sidebar-workspace-header] > [class*="_sectionLabel "]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    inset-block-start: 50%;
+    block-size: 35px;
+    translate: 0 -50%;
+    background: url("__EF_MEDIA_ROOT__img/workspace-orbit.png") center / contain no-repeat;
+    pointer-events: none;
+  }
+
+  :scope [data-sidebar-workspace-header] > [class*="_sectionLabel "]:lang(en) {
+    flex-basis: 136px;
+    font: 700 11.5px/20px var(--ef-display);
+    letter-spacing: .025em;
+    text-transform: uppercase;
+  }
+
+  [data-sidebar-workspace-header] > [class*="_sectionLabel "]:lang(en)::before {
+    background-size: 100% 100%;
+  }
+
+  [data-sidebar-workspace-header] :is(button[class$="_searchButton"], [class$="_headerActions"] button) {
+    position: relative;
+    isolation: isolate;
+    border-radius: 0;
+    color: var(--ef-muted);
+  }
+
+  [data-sidebar-workspace-header] :is(button[class$="_searchButton"], [class$="_headerActions"] button)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+    background: linear-gradient(var(--ef-track), var(--ef-track)) left bottom / 10px 1px no-repeat,
+      var(--ef-quick-wash);
+    transition: opacity 110ms ease-out;
+    pointer-events: none;
+  }
+
+  [data-sidebar-workspace-header] :is(button[class$="_searchButton"], [class$="_headerActions"] button):is(:hover, :focus-visible, [aria-expanded="true"]) {
+    color: var(--ef-ink);
+    background-color: transparent;
+  }
+
+  [data-sidebar-workspace-header] :is(button[class$="_searchButton"], [class$="_headerActions"] button):is(:hover, :focus-visible, [aria-expanded="true"])::after {
+    opacity: 1;
+  }
+
+  [role="treeitem"][data-row-key^="workspace:"]:has(> [class*="_folderActive"]) > [class$="_projectText"] > [class$="_title"] {
+    font-weight: 680;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sidebar-workspace-header] :is(button[class$="_searchButton"], [class$="_headerActions"] button)::after {
+      transition: none;
+    }
+  }
 }
 
 /* Session records use the prototype's spindle, double groove and pointed head.
@@ -286,6 +610,170 @@ body.ef-active[data-ds-dark-theme] { --ef-record: var(--ef-record-dark); }
 @media (forced-colors: active) {
   .ef-active [data-slot="sidebar"] [data-row-key^="session:"][aria-selected="true"] {
     border-inline-start: 3px solid Highlight;
+  }
+}
+
+/* The artwork stays behind native status, titles and row actions. */
+@scope (.ef-active [data-slot="sidebar"]:has([class$="_brandIdentity"])) {
+  :scope {
+    --ef-sidebar-rail-start: 28px;
+    --ef-workspace-title-margin: 28px;
+  }
+
+  :scope [role="treeitem"][data-row-key^="workspace:"] {
+    position: relative;
+    isolation: isolate;
+    min-block-size: 36px;
+  }
+
+  [role="treeitem"][data-row-key^="workspace:"]:where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::before,
+  [role="treeitem"][data-row-key^="workspace:"]:where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    transition: opacity 180ms linear;
+  }
+
+  [role="treeitem"][data-row-key^="workspace:"]:where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::before {
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--ef-sidebar-rail-start) + var(--dsh-workspace-indent, 0px));
+    inline-size: 30px;
+    block-size: 15px;
+    translate: 0 -50%;
+    background: url("__EF_MEDIA_ROOT__img/workspace-track.png") left center / auto 100% no-repeat;
+    mask-image: linear-gradient(90deg, black 75%, transparent);
+    filter: brightness(1.28);
+    opacity: .82;
+  }
+
+  [role="treeitem"][data-row-key^="workspace:"]:where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::after {
+    /* The center of the source rails is 54.5 of the image's 133 pixels. */
+    inset-block: 3.25px -3.25px;
+    inset-inline: calc(var(--ef-sidebar-rail-start) + var(--dsh-workspace-indent, 0px)) 53px;
+    box-sizing: border-box;
+    border-style: solid;
+    border-width: 0 6px 0 44px;
+    border-image: url("__EF_MEDIA_ROOT__img/workspace-nameplate.png") 0 20 0 161 fill;
+    opacity: 0;
+  }
+
+  [role="treeitem"][data-row-key^="workspace:"]:has(> [class*="_folderActive"]):where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::before {
+    opacity: 0;
+  }
+
+  [role="treeitem"][data-row-key^="workspace:"]:has(> [class*="_folderActive"]):where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::after {
+    opacity: .74;
+  }
+
+  :scope [role="treeitem"][data-row-key^="workspace:"] > [class$="_projectText"] {
+    margin-inline-start: var(--ef-workspace-title-margin);
+    color: var(--ef-muted);
+    transition: color 180ms linear;
+  }
+
+  :scope [role="treeitem"][data-row-key^="workspace:"] > [class$="_projectText"] > [class$="_title"] {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  :scope [role="treeitem"][data-row-key^="workspace:"]:is(:hover, :focus-visible, :has(> [class*="_folderActive"])) > [class$="_projectText"] {
+    color: var(--ef-ink);
+  }
+
+  [role="treeitem"][data-row-key^="workspace:"]:has(> [class*="_folderActive"]) > [class$="_projectText"] {
+    text-shadow: 0 0 5px var(--ef-paper), 0 0 3px var(--ef-paper);
+  }
+
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected] {
+    --ef-session-start: calc(var(--dsh-sidebar-row-padding, 12px) - var(--dsh-sidebar-paint-inset, 3px));
+    --ef-session-title-shift: clamp(8px, calc(25cqw - 44px), 16px);
+    isolation: isolate;
+    container-type: inline-size;
+    padding-block: 0;
+    color: var(--ef-muted);
+  }
+
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected] > [class$="_title"] {
+    /* The workspace has a gap after its folder icon. Match it in the session row. */
+    margin-inline-start: calc(var(--ef-workspace-title-margin) + var(--dsh-sidebar-label-gap, 6px) + var(--ef-session-title-shift));
+    margin-inline-end: auto;
+    min-inline-size: 0;
+    max-inline-size: clamp(62px, calc(75cqw - 92px), 124px);
+    overflow: hidden;
+    color: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: clip;
+    transition: margin-inline-start 160ms ease, color 160ms ease;
+  }
+
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected]:where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::before,
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected]:where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::after {
+    z-index: -1;
+    inset-block: 50% auto;
+    inset-inline-start: calc(var(--ef-sidebar-rail-start) + var(--ef-session-indent));
+    translate: 0 -50%;
+    border-radius: 0;
+    clip-path: none;
+  }
+
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected]:where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::before {
+    inset-inline-end: auto;
+    width: calc(25px + var(--ef-session-title-shift));
+    height: 20px;
+    background: url("__EF_MEDIA_ROOT__img/session-track.png") -2px calc(50% - 2px) / 164px auto no-repeat;
+    filter: brightness(1.28);
+    mask-image: linear-gradient(90deg, black 75%, transparent);
+  }
+
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected]:where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::after {
+    inset-inline-end: 44px;
+    width: auto;
+    height: 23px;
+    translate: 0 calc(-50% - 2.5px);
+    background: url("__EF_MEDIA_ROOT__img/session-track-selected.png") left center / 100% 100% no-repeat;
+    opacity: 0;
+  }
+
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected="false"]:is(:hover, :focus-visible) {
+    background-color: transparent;
+  }
+
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected]:is(:hover, :focus-visible) > [class$="_title"] {
+    color: light-dark(var(--ef-accent), #ffd78c);
+  }
+
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected="true"][tabindex] {
+    --ef-session-title-shift: 0px;
+    --dsw-alias-label-primary: var(--ef-ink);
+    --dsw-alias-label-secondary: var(--ef-muted);
+    --dsw-alias-label-tertiary: var(--ef-muted);
+    --dsw-alias-label-caption: var(--ef-muted);
+    color: var(--ef-ink);
+    background: color-mix(in srgb, var(--ef-track) 7%, transparent);
+  }
+
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected="true"] > [class$="_title"] {
+    /* Keep the leading glyph on the shared column while the selected row is hovered. */
+    overflow: clip;
+    mask-image: none;
+    text-shadow: 0 0 5px var(--ef-paper), 0 0 3px var(--ef-paper);
+  }
+
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected="true"]:where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::before {
+    opacity: 0;
+  }
+
+  :scope [role="treeitem"][data-row-key^="session:"][aria-selected="true"]:where(:not([class*="_dropBefore"], [class*="_dropAfter"]))::after {
+    opacity: .9;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :scope [role="treeitem"][data-row-key^="session:"][aria-selected] > [class$="_title"],
+    :scope [role="treeitem"][data-row-key^="workspace:"] > [class$="_projectText"],
+    [role="treeitem"][data-row-key^="workspace:"]::before,
+    [role="treeitem"][data-row-key^="workspace:"]::after { transition: none; }
   }
 }
 
@@ -685,18 +1173,71 @@ body.ef-active[data-ds-dark-theme] { --ef-record: var(--ef-record-dark); }
   display: block;
   width: min(236px, calc(100cqw - 24px), calc((100cqh - 28px) * 313 / 813));
   aspect-ratio: 313 / 813;
+  container-type: inline-size;
 }
 .ef-card-plane {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+}
+.ef-card-body {
+  --ef-card-depth: clamp(7px, 6.4cqw, 15px);
+  --ef-card-half: calc(var(--ef-card-depth) / 2);
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: perspective(2200px) rotateX(var(--ef-card-pitch, 0deg)) rotateY(var(--ef-card-yaw, 0deg));
+  transition: transform 155ms cubic-bezier(.22,.65,.3,1);
+}
+.ef-card-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 9px 23px #0005;
+  transform: translateZ(calc(-1 * var(--ef-card-half) - 1px));
+}
+.ef-card-back,
+.ef-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.ef-card-back {
+  background: #262119;
+  transform: translateZ(calc(-1 * var(--ef-card-half))) rotateY(180deg);
+}
+.ef-card-face {
   overflow: hidden;
-  background: #27251f;
-  box-shadow: 0 0 0 1px #a99470, 0 9px 23px #0004;
-  transform: perspective(850px) rotateX(var(--ef-card-pitch, 0deg)) rotateY(var(--ef-card-yaw, 0deg));
-  transition: transform 130ms ease-out;
+  background: #23201b;
+  transform: translateZ(var(--ef-card-half));
+}
+.ef-card-side {
+  --ef-card-edge-angle: to right;
+  position: absolute;
+  backface-visibility: hidden;
+  background: linear-gradient(var(--ef-card-edge-angle), #332b1e, #58452b 26%, #89734b 74%, #dfc792);
+}
+.ef-card-side--left,
+.ef-card-side--right {
+  inset-block: 0;
+  width: var(--ef-card-depth);
+}
+.ef-card-side--left { left: 0; transform: translateX(-50%) rotateY(-90deg); }
+.ef-card-side--right { --ef-card-edge-angle: to left; left: 100%; transform: translateX(-50%) rotateY(90deg); }
+.ef-card-side--top,
+.ef-card-side--bottom {
+  inset-inline: 0;
+  height: var(--ef-card-depth);
+}
+.ef-card-side--top { --ef-card-edge-angle: to bottom; top: 0; transform: translateY(-50%) rotateX(90deg); }
+.ef-card-side--bottom { --ef-card-edge-angle: to top; top: 100%; transform: translateY(-50%) rotateX(-90deg); }
+.ef-card-reflection {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #b5a178b5;
+  background: radial-gradient(ellipse at var(--ef-card-glint-x, 50%) var(--ef-card-glint-y, 50%), #ffe5ae22, transparent 62%);
+  opacity: calc(.48 + var(--ef-card-lit) * .52);
+  pointer-events: none;
+  transition: opacity 230ms ease;
 }
 .ef-drawer-card:focus-visible { --ef-card-lit: 1; outline: 2px solid var(--ef-track); outline-offset: 5px; }
 .ef-drawer-card:focus-visible .ef-card-frame { outline: 2px solid var(--ef-track); outline-offset: -3px; }
@@ -704,7 +1245,7 @@ body.ef-active[data-ds-dark-theme] { --ef-record: var(--ef-record-dark); }
   .ef-drawer-card:hover { --ef-card-lit: 1; }
 }
 
-.ef-card-plane :is(.ef-card-idle, .ef-card-color) {
+.ef-card-face :is(.ef-card-idle, .ef-card-color) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -712,37 +1253,57 @@ body.ef-active[data-ds-dark-theme] { --ef-record: var(--ef-record-dark); }
   pointer-events: none;
 }
 .ef-card-color { opacity: var(--ef-card-lit); transition: opacity 260ms ease; }
-.ef-card-plane:not(:has(.ef-card-idle)) .ef-card-color { opacity: 1; }
+.ef-card-face:not(:has(.ef-card-idle:not([hidden]))) .ef-card-color { opacity: 1; }
+.ef-card-inscription {
+  position: absolute;
+  inset: auto 7% 5%;
+  transform: translateZ(calc(var(--ef-card-half) + 1.5px));
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+.ef-card-emblem-seat {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / .84;
+}
 .ef-card-emblem {
   position: absolute;
-  top: 59.04%;
-  right: 0;
   display: block;
-  width: 135.14%;
   max-width: none;
   height: auto;
-  pointer-events: none;
-  transition: opacity 260ms ease, transform 260ms ease;
+  filter: drop-shadow(0 -.55px .32px #ffe8aeb0) drop-shadow(0 1.15px .35px #372a17) drop-shadow(0 2px 1px #000b);
+  transition: opacity 230ms ease;
 }
-.ef-card-emblem[hidden] { display: none; }
-.ef-card-emblem-idle { opacity: calc(1 - var(--ef-card-lit)); transform: translateY(calc(-3.09% * var(--ef-card-lit))); }
-.ef-card-emblem-lit { opacity: var(--ef-card-lit); transform: translateY(calc(4.32% * (1 - var(--ef-card-lit)))); }
-.ef-card-plane strong {
-  position: absolute;
-  left: calc(43.45% - 38.02% * var(--ef-card-lit));
-  top: 82.29%;
-  color: white;
-  font: 400 calc(11.5cqw + 2.3cqw * var(--ef-card-lit))/1 "Microsoft YaHei", "PingFang SC", sans-serif;
-  letter-spacing: -.55cqw;
+/* Both PNGs have the same canvas size, with different transparent gutters. */
+.ef-card-emblem-idle {
+  left: -19.85%;
+  bottom: -9.2%;
+  width: 117%;
+  opacity: calc(1 - var(--ef-card-lit));
+}
+.ef-card-emblem-lit {
+  left: 10%;
+  bottom: -4.5%;
+  width: 112%;
+  opacity: var(--ef-card-lit);
+}
+.ef-card-emblem-seat:not(:has(.ef-card-emblem-idle:not([hidden]))) .ef-card-emblem-lit,
+.ef-card-emblem-seat:not(:has(.ef-card-emblem-lit:not([hidden]))) .ef-card-emblem-idle { opacity: 1; }
+.ef-card-nameplate {
+  display: block;
+  margin-top: 3.2cqw;
+  padding-top: 3.2cqw;
+  background: linear-gradient(90deg, transparent, #c6a8748c 38%, #c6a8748c 62%, transparent) top / 65% 1px no-repeat;
+  color: #eadab7;
+  text-align: center;
+  text-shadow: 0 -1px #fff2cca6, 0 1px #6b5133, 0 2px #392818, 0 3px 3px #000c;
+  font: 700 10.4cqw/1.12 "Microsoft YaHei", "PingFang SC", sans-serif;
+  letter-spacing: .08em;
   white-space: nowrap;
-  transition: left 260ms ease, font-size 260ms ease;
 }
-.ef-card-plane strong[lang="en"] {
-  top: 83.25%;
-  font: 600 calc(5cqw + 3cqw * var(--ef-card-lit))/1.1 var(--ef-display, system-ui);
-  letter-spacing: -.025em;
-}
-.ef-card-prior { position: absolute; inset: 0; pointer-events: none; }
+.ef-card-nameplate[lang="en"] { font: 700 8cqw/1.16 var(--ef-display, system-ui); letter-spacing: 0; }
+.ef-card-inscription:has(.ef-card-emblem:not([hidden])) .ef-card-nameplate[lang="en"] { display: none; }
+.ef-card-prior { pointer-events: none; }
 .ef-deck[data-swap="waiting"] :is(.ef-card-current, .ef-cover) { opacity: 0; }
 .ef-deck[data-swap="portrait"] .ef-card-prior { animation: ef-portrait-leave 290ms ease both; }
 .ef-deck[data-swap="portrait"] .ef-card-current { animation: ef-portrait-arrive 360ms cubic-bezier(.18,.72,.22,1) both; }
@@ -786,6 +1347,7 @@ body.ef-active[data-ds-dark-theme] { --ef-record: var(--ef-record-dark); }
 .ef-panel[data-art-stage="album"] .ef-sleeve { visibility: visible; }
 .ef-panel:not([data-art-stage="card"]) .ef-drawer-card { visibility: hidden; }
 .ef-panel[data-art-stage="transforming"] .ef-drawer-card { visibility: visible; opacity: 0; pointer-events: none; }
+.ef-panel[data-art-stage="transforming"] .ef-drawer-card[data-glass-cracking] { opacity: 1; }
 
 .ef-panel:not([data-art-stage="album"]) .ef-list {
   flex: none;
@@ -818,7 +1380,7 @@ body.ef-active[data-ds-dark-theme] { --ef-record: var(--ef-record-dark); }
 @keyframes ef-album-details-in { from { opacity: 0; transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) {
   .ef-panel .ef-deck, .ef-panel .ef-card-plane, .ef-panel .ef-card-plane * { transition: none; }
-  .ef-panel .ef-card-plane { transform: none; }
+  .ef-panel .ef-card-body { transform: none; }
   .ef-panel .ef-card-prior, .ef-panel .ef-cover-prior, .ef-panel .ef-band { display: none; }
   .ef-panel .ef-deck[data-swap] :is(.ef-card-current, .ef-cover) { opacity: 1; animation: none; }
   .ef-panel[data-art-stage="album"] :is(.ef-list, .ef-panel-foot) { animation: none; }

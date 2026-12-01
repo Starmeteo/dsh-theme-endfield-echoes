@@ -4,6 +4,7 @@ import { dirname, extname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
+import { installSystemAudio } from './src/system-audio-server.js'
 
 const ROOT = fileURLToPath(new URL('./assets/', import.meta.url))
 const PREFIX = '/endfield-echoes/media'
@@ -11,6 +12,7 @@ const TYPES = new Map([
   ['.mp3', 'audio/mpeg'],
   ['.mp4', 'video/mp4'],
   ['.ttf', 'font/ttf'],
+  ['.woff2', 'font/woff2'],
   ['.png', 'image/png'],
   ['.jpg', 'image/jpeg'],
   ['.jpeg', 'image/jpeg'],
@@ -107,4 +109,5 @@ export function apply(ctx) {
     ? { resource: (request) => serveMedia(request.method, request.url, request.headers.get('range')) }
     : { handler: handleHttp }
   ctx.effect(() => web.register({ kind: 'prefix', path: PREFIX, ...responder }))
+  installSystemAudio(ctx)
 }

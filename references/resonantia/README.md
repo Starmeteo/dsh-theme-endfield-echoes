@@ -18,7 +18,7 @@
 
 ## 视觉素材
 
-- **金唱片**有完整圆形外缘、透明中心和金属刻纹，适合作为唱片机的独立转盘。原图 918 × 917 px。[本地原图](record-gold.png) · [官方文件](https://web.hycdn.cn/endfield/activity/SZrxKsul0gtmYnag/resonantia/assets/imgs/disc.820909.png)
+- **金唱片**有完整圆形外缘、透明中心和金属刻纹，适合作为唱片机的独立转盘。原图 918 × 917 px。[官方文件](https://web.hycdn.cn/endfield/activity/SZrxKsul0gtmYnag/resonantia/assets/imgs/disc.820909.png)
 - **五张封面**均为 893 × 893 px，统一使用活动字标与人像裁切，适合放在播放器或篇章托盘。上表链接保留原始图像字节。CDN 文件名以 `.png` 结尾，实际编码为 JPEG，本地使用 `.jpg` 扩展名。文件清单中 `cover-1` 至 `cover-5` 依次对应自然、尘世、生灵、机械和自我。
 - **轨道、标识及浅色背景**各自独立。金色轨道为 1561 × 1252 px 的透明线稿，主标识为 604 × 511 px，浅色背景为 2560 × 1440 px。五类篇章图形可在清单中按 `role-` 查找。[金色轨道](https://web.hycdn.cn/endfield/activity/SZrxKsul0gtmYnag/resonantia/assets/imgs/radial-frame.feec3e.png) · [主标识](https://web.hycdn.cn/endfield/activity/SZrxKsul0gtmYnag/resonantia/assets/imgs/main-logo.883a94.png) · [浅色背景](https://web.hycdn.cn/endfield/activity/SZrxKsul0gtmYnag/resonantia/assets/imgs/background-light.44171e.jpg)
 

@@ -1,0 +1,401 @@
+/* The cutouts belong to the painted layers. Native menus, text fields and
+   button hit areas keep their original bounds, focus behavior and anchors. */
+.ef-active [data-composer-seat] {
+  --ef-composer-sheet: #f8f6f0;
+  --ef-composer-stats: #e9e4d8;
+  --ef-composer-stat-rule: #8a806f;
+  --ef-composer-plane: #eee9de;
+  --ef-composer-cut: #e4ddcf;
+  --ef-composer-hatch: #9a794f6a;
+  --ef-composer-control: #e8e3d9;
+  --ef-composer-hover: #dbd6cb;
+  --ef-composer-metal: #d5cfc2;
+  --ef-composer-effort: #f8f6ef;
+  --ef-composer-signal: #e2c084;
+  --ef-composer-signal-hover: #eacb95;
+  --ef-composer-on-signal: #241d13;
+  --ef-composer-action-size: 38px;
+}
+
+.ef-active[data-ds-dark-theme] [data-composer-seat] {
+  --ef-composer-sheet: #27251f;
+  --ef-composer-stats: #22211d;
+  --ef-composer-stat-rule: #7b7160;
+  --ef-composer-plane: #302d26;
+  --ef-composer-cut: #39352c;
+  --ef-composer-hatch: #c8a46865;
+  --ef-composer-control: #37342e;
+  --ef-composer-hover: #454035;
+  --ef-composer-metal: #cac0ae;
+  --ef-composer-effort: #d8cfc0;
+  --ef-composer-signal: #dfbc7b;
+  --ef-composer-signal-hover: #ebc98f;
+}
+
+.ef-active [data-composer-seat] [data-composer-card]:not([class*="_cardWorkspaceTrigger"]) {
+  isolation: isolate;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 7px;
+  padding-top: 15px;
+}
+
+.ef-active [data-composer-seat] [data-composer-card]:not([class*="_cardWorkspaceTrigger"])::before,
+.ef-active [data-composer-seat] [data-composer-card]:not([class*="_cardWorkspaceTrigger"])::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.ef-active [data-composer-seat] [data-composer-card]:not([class*="_cardWorkspaceTrigger"])::before {
+  inset: 0;
+  z-index: -1;
+  --ef-composer-record-line: color-mix(in srgb, var(--ef-track) 35%, transparent);
+  --ef-composer-record-line-soft: color-mix(in srgb, var(--ef-track) 25%, transparent);
+  --ef-composer-record-line-faint: color-mix(in srgb, var(--ef-track) 17%, transparent);
+  --ef-composer-record-dot: color-mix(in srgb, var(--ef-muted) 24%, transparent);
+  --ef-composer-record-seam: color-mix(in srgb, var(--ef-track) 17%, transparent);
+  background:
+    repeating-linear-gradient(132deg, var(--ef-composer-hatch) 0 2px, transparent 2px 7px) right 34px top 7px / 34px 7px no-repeat,
+    radial-gradient(circle at 1px 1px, var(--ef-composer-record-dot) 0 .53px, transparent .84px) 3px 4px / 8px 8px repeat,
+    linear-gradient(90deg,
+      transparent 15%,
+      color-mix(in srgb, var(--ef-composer-sheet) 87%, transparent) 43% 58%,
+      transparent 84%) left bottom / 100% 108px no-repeat,
+    radial-gradient(ellipse 81% 276px at 36% -190px,
+      transparent calc(100% - 2.2px), var(--ef-composer-record-line) calc(100% - 1px) calc(100% + .45px),
+      transparent calc(100% + 1.45px)) left bottom / 100% 108px no-repeat,
+    radial-gradient(ellipse 84% 291px at 36% -190px,
+      transparent calc(100% - 2.2px), var(--ef-composer-record-line-soft) calc(100% - 1px) calc(100% + .45px),
+      transparent calc(100% + 1.45px)) left bottom / 100% 108px no-repeat,
+    radial-gradient(ellipse 87% 307px at 36% -190px,
+      transparent calc(100% - 2.2px), var(--ef-composer-record-line-faint) calc(100% - 1px) calc(100% + .45px),
+      transparent calc(100% + 1.45px)) left bottom / 100% 108px no-repeat,
+    linear-gradient(128deg,
+      transparent 0 calc(60% - .7px),
+      var(--ef-composer-record-seam) calc(60% - .7px) 60%,
+      transparent 60%),
+    linear-gradient(128deg,
+      color-mix(in srgb, var(--ef-composer-sheet) 45%, var(--ef-composer-plane)) 0 23%,
+      var(--ef-composer-sheet) 23% 60%,
+      color-mix(in srgb, var(--ef-composer-sheet) 33%, var(--ef-composer-plane)) 60% 82%,
+      color-mix(in srgb, var(--ef-composer-plane) 54%, var(--ef-composer-cut)) 82% 94%,
+      var(--ef-composer-cut) 94%);
+  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+}
+
+.ef-active [data-composer-seat] [data-composer-card]:not([class*="_cardWorkspaceTrigger"])::after {
+  inset: 0 auto auto 0;
+  width: 64px;
+  height: 7px;
+  background: linear-gradient(130deg,
+    var(--ef-composer-signal) 0 calc(100% - 30px),
+    var(--ef-composer-metal) calc(100% - 29px) calc(100% - 22px),
+    transparent calc(100% - 21px) calc(100% - 17px),
+    var(--ef-rail-metal) calc(100% - 16px) calc(100% - 7px),
+    transparent calc(100% - 6px));
+  transition: width 180ms cubic-bezier(.16, 1, .3, 1);
+}
+
+.ef-active [data-composer-seat] [data-composer-card]:not([class*="_cardWorkspaceTrigger"]):has([data-composer-input]:focus-visible)::after {
+  width: calc(100% / 3);
+}
+
+.ef-active [data-composer-seat] [data-composer-card]:not([class*="_cardWorkspaceTrigger"]) [data-composer-placeholder] {
+  color: var(--ef-muted);
+}
+
+.ef-active [data-composer-seat] [data-composer-card] > [class$="_row"] {
+  column-gap: 8px;
+  padding: 2px 10px 10px 12px;
+}
+
+.ef-active [data-composer-seat] [data-composer-card] > [class$="_row"] > [class*="_trailing"] {
+  order: 1;
+  gap: 5px;
+}
+
+.ef-active [data-composer-seat] [data-composer-card] [class$="_tools"],
+.ef-active [data-composer-seat] [data-composer-card] [class$="_modes"],
+.ef-active [data-composer-seat] [data-composer-card] [class$="_standardControls"] {
+  gap: 5px;
+}
+
+.ef-active [data-composer-seat] [data-composer-card] :is(
+  [class$="_modes"] button[class$="_trigger"],
+  button[class$="_trigger"]:has(> [class$="_triggerLabel"], > [class$="_triggerIcon"])
+) {
+  min-height: var(--ef-composer-action-size);
+  padding-inline: 9px;
+  border-radius: 0;
+  background: var(--ef-composer-control);
+  color: var(--ef-ink);
+}
+
+.ef-active [data-composer-seat] [data-composer-card] :is(
+  [class$="_modes"] button[class$="_trigger"],
+  button[class$="_trigger"]:has(> [class$="_triggerLabel"], > [class$="_triggerIcon"])
+):is(:hover:not(:disabled), [aria-expanded="true"]) {
+  background: var(--ef-composer-hover);
+}
+
+.ef-active [data-composer-seat] [data-composer-card] button[class$="_add"] {
+  width: var(--ef-composer-action-size);
+  height: var(--ef-composer-action-size);
+  padding: 0;
+  border-radius: 0;
+  background: var(--ef-composer-metal);
+  color: var(--ef-composer-on-signal);
+}
+
+.ef-active [data-composer-seat] [data-composer-card] button[class$="_add"] > svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ef-active [data-composer-seat] [data-composer-card] button[class$="_add"]:is(:hover:not(:disabled), [aria-expanded="true"]) {
+  background: var(--ef-composer-signal);
+}
+
+.ef-active [data-composer-card] :is([data-slot="conversation.input.permission"], [data-slot="conversation.input.model"]) button[class$="_trigger"] {
+  gap: 6px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.ef-active [data-composer-card] [data-slot="conversation.input.permission"] button[class$="_trigger"] { font-weight: 400; }
+
+.ef-active [data-composer-card] [data-slot="conversation.input.permission"] [class$="_triggerIcon"] > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ef-active [data-composer-card] :is([data-slot="conversation.input.permission"], [data-slot="conversation.input.model"])
+  button[class$="_trigger"] :is(svg[class*="_chevron"], [class*="_chevron"] > svg) {
+  width: 12px;
+  height: 12px;
+  color: var(--ef-muted);
+}
+
+.ef-active [data-composer-card] [data-slot="conversation.input.model"] button > [class$="_triggerLabel"] { font-weight: 650; }
+
+.ef-active [data-composer-card] [data-slot="conversation.input.model"] button > [class$="_triggerEffort"] {
+  padding: 3px 6px;
+  background: var(--ef-composer-effort);
+  color: var(--ef-composer-on-signal);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 15px;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+
+.ef-active [data-composer-seat] [data-composer-card] button[class$="_primary"] {
+  --ef-composer-send-fill: var(--ef-composer-signal);
+  position: relative;
+  isolation: isolate;
+  transform: none;
+  width: max(48px, var(--ef-composer-action-size));
+  height: var(--ef-composer-action-size);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ef-composer-on-signal);
+}
+
+.ef-active [data-composer-seat] [data-composer-card] button[class$="_primary"]:hover:not(:disabled) {
+  --ef-composer-send-fill: var(--ef-composer-signal-hover);
+  background: transparent;
+}
+
+.ef-active [data-composer-seat] [data-composer-card] button[class$="_primary"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--ef-composer-send-fill);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%);
+  transition: background-color 150ms linear;
+}
+
+.ef-active [data-composer-seat] [data-composer-card] button[class$="_primary"]:disabled:not([data-sending]) {
+  --ef-composer-send-fill: var(--ef-composer-control);
+  color: var(--ef-muted);
+  opacity: 1;
+}
+
+.ef-active [data-composer-seat] [data-composer-card] button[class$="_primary"]:disabled:not([data-sending])::before {
+  background:
+    repeating-linear-gradient(132deg, var(--ef-composer-hatch) 0 1px, transparent 1px 6px) right top / 13px 100% no-repeat,
+    var(--ef-composer-send-fill);
+}
+
+.ef-active [data-composer-seat] [data-composer-card] button[class$="_primary"] > svg > rect { rx: 0; }
+
+.ef-active [data-composer-seat] .ef-composer-spectrum {
+  flex: 1 1 0;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  height: var(--ef-composer-action-size);
+  color: color-mix(in srgb, var(--ef-muted) 68%, var(--ef-composer-sheet));
+  container: ef-composer-spectrum / inline-size;
+  pointer-events: none;
+}
+
+.ef-active [data-composer-seat] .ef-composer-spectrum:is([data-source="chapter"], [data-source="system"]) { color: var(--ef-track); }
+
+.ef-active [data-composer-seat] .ef-composer-spectrum canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+.ef-active [data-composer-seat] [class$="_row"]:has(> [class$="_tools"][hidden]) > .ef-composer-spectrum { display: none; }
+
+@container ef-composer-spectrum (max-width: 82px) {
+  .ef-active .ef-composer-spectrum canvas { visibility: hidden; }
+}
+
+@media (pointer: coarse) {
+  .ef-active [data-composer-seat] { --ef-composer-action-size: 44px; }
+}
+
+/* One surface for the host's live statistics and context dialog trigger. */
+.ef-active [data-composer-seat] [data-composer-dock]:not(:empty) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--dsh-composer-card-max-width);
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  margin-top: 7px;
+  padding: 0;
+  background: var(--ef-composer-stats);
+  color: var(--ef-muted);
+  font-variant-numeric: tabular-nums;
+  container: ef-composer-stats / inline-size;
+}
+
+.ef-active [data-composer-dock] [data-slot="conversation.composer.dock"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.ef-active [data-composer-dock] :is([data-composer-stat] > [class$="_pill"], button[data-ef-context-meter]) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 9px;
+  border-radius: 0;
+  font-size: 12px;
+  color: var(--ef-muted);
+}
+
+.ef-active [data-composer-dock] [data-composer-stat] > [class$="_pill"] > svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ef-ink);
+}
+
+.ef-active [data-composer-dock] [data-ef-stat-primary] {
+  color: transparent;
+  font-size: 0;
+}
+
+.ef-active [data-composer-dock] [data-ef-stat-primary]::before {
+  content: attr(data-ef-stat-primary);
+  color: var(--ef-ink);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.ef-active [data-composer-dock] [data-ef-stat-secondary]::after {
+  content: attr(data-ef-stat-secondary);
+  color: var(--ef-muted);
+  font-size: 12px;
+}
+
+.ef-active [data-composer-dock] [data-composer-stat] [class$="_sep"] {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1px;
+  height: 11px;
+  margin-inline: 7px;
+  background: var(--ef-composer-stat-rule);
+  color: transparent;
+  font-size: 0;
+}
+
+.ef-active [data-composer-dock] [data-composer-stat] + [data-composer-stat] > [class$="_pill"]::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 0;
+  height: 12px;
+  translate: 0 -50%;
+  border-inline-start: 1px solid var(--ef-composer-stat-rule);
+}
+
+.ef-active [data-composer-dock] span:has(> button[data-ef-context-meter]) { margin-inline-start: auto; max-width: 100%; }
+
+.ef-active [data-composer-dock] button[data-ef-context-meter] {
+  background-color: transparent;
+}
+
+.ef-active [data-composer-dock] [data-slot="conversation.composer.dock"]:has([data-composer-stat]) + span > button[data-ef-context-meter] {
+  background-image: linear-gradient(var(--ef-composer-stat-rule), var(--ef-composer-stat-rule));
+  background-position: left center;
+  background-repeat: no-repeat;
+  background-size: 1px 12px;
+}
+
+.ef-active [data-composer-dock] :is([data-composer-stat] > button, button[data-ef-context-meter]):is(:hover, [aria-expanded="true"]) {
+  background-color: var(--ef-composer-control);
+}
+
+.ef-active [data-composer-dock] button[data-ef-context-meter] > span {
+  color: var(--ef-ink);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.ef-active [data-composer-dock] button[data-ef-context-meter] > svg { display: none; }
+.ef-active [data-composer-dock] button[data-ef-context-meter]::before {
+  content: attr(data-ef-context-meter);
+  order: -2;
+}
+
+.ef-active [data-composer-dock] button[data-ef-context-meter]::after {
+  content: "";
+  order: -1;
+  width: clamp(36px, 9cqw, 76px);
+  height: 9px;
+  background: linear-gradient(to right, var(--ef-muted) 0 var(--ef-context-used), color-mix(in srgb, var(--ef-ink) 25%, var(--ef-composer-stats)) var(--ef-context-used));
+  mask-image: repeating-linear-gradient(108deg, #000 0 3px, transparent 3px 5px);
+}
+
+@container ef-composer-stats (max-width: 620px) {
+  .ef-active [data-composer-dock] [data-ef-stat-primary]::before,
+  .ef-active [data-composer-dock] [data-ef-stat-primary] > [class$="_sep"] { display: none; }
+}
+
+@container ef-composer-stats (max-width: 460px) {
+  .ef-active [data-composer-dock] :is([data-composer-stat] > [class$="_pill"], button[data-ef-context-meter]) { padding-inline: 4px; gap: 4px; }
+}
+
+@container ef-composer-stats (max-width: 300px) {
+  .ef-active [data-composer-dock] [data-composer-stat] > [class$="_pill"] > svg { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ef-active [data-composer-seat] [data-composer-card]:not([class*="_cardWorkspaceTrigger"])::after,
+  .ef-active [data-composer-seat] [data-composer-card] button[class$="_primary"]::before { transition: none; }
+}

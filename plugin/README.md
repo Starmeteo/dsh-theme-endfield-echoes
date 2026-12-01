@@ -1,6 +1,6 @@
 # 终末回响 · 镌宇留声
 
-《明日方舟：终末地》演出主题插件。插件 **0.8.3** 主要适配 **DSH NEXT 2.0.24-next**。新会话显示五人舞台，长对话使用唱片底纹。「篇章」收录五张封面和五首本地配乐。[NEXT 发布页](https://github.com/anywhere-labs/dsh-desktop/releases/tag/v2.0.24-next)
+《明日方舟：终末地》演出主题插件。插件 **0.8.4** 主要适配 **DSH NEXT 2.0.24-next**。新会话显示五人舞台，长对话使用唱片底纹。「篇章」收录五张封面和五首本地配乐。侧栏使用 HarmonyOS Sans 字体。[NEXT 发布页](https://github.com/anywhere-labs/dsh-desktop/releases/tag/v2.0.24-next)
 
 ## 安装
 
@@ -22,10 +22,12 @@
 
 ## 工作台与配乐
 
-- **首页和会话**。宽屏使用横版舞台，宽度收窄后改为竖版。进入对话后换为低对比度唱片底纹，输入框与代码块保留实色背景。会话标题前显示所属工作区，悬停工作区可查看完整的工作区与会话名称。左栏突出「新会话」，当前会话以金色指针和双轨标出。
+- **首页和会话**。宽屏使用横版舞台，宽度收窄后改为竖版。进入对话后换为低对比度唱片底纹，输入框与代码块保留实色背景。对话页标题显示「工作区 / 会话名」。左栏以金色指针和双轨标出当前会话，选中后名称左滑至工作区标题所在列。
 - **篇章抽屉**。在顶栏点击「篇章」，打开桌面定宽 384 px 的独立右侧抽屉。窄屏按视口收缩，Windows 抽屉从窗口标题栏下方展开。角色竖卡保留原始比例，卡面随鼠标微倾。点击竖卡后，裂纹从点击处扩开，不规则玻璃片散开、翻面并拼成方形封面，随后显示播放和音量等选项。展开后，切章会在专辑视图中切换封面。右上角关闭按钮或点击抽屉外可返回会话。
 - **播放**。音乐默认暂停。点击播放后才读取对应音轨。播放中切章会换曲，暂停时切章只更新待播曲目。抽屉关闭后，可用顶栏音符键控制播放。
 - **本地音轨**。可以逐章选取本地音频，也可以恢复官方配乐。临时选取的音频在当前窗口有效。篇章、音量和自动开场偏好保存在当前界面的本地存储中。
+- **输入面板**。聚焦输入时，左上饰条展开至面板宽度的三分之一。等大圆点默认跟随篇章配乐，铺满权限和模型之间的空位。空位过窄时收起频谱，为输入控件留空间。
+- **系统声音**。在 Windows x64 版 DSH NEXT 的「设置 → 终末回响 → 输入框音频频谱」开启「响应系统声音」，即可让频谱跟随默认输出设备上的音乐和视频。开关本次窗口有效。Windows 辅助程序在本机计算频段强度，界面只接收这些强度数值。
 - **外观与语言**。主题跟随宿主的浅色、深色或系统外观。篇名、控件与设置支持中文和英文。
 
 ## 停用与卸载
@@ -53,6 +55,8 @@
 
 0.8.2 在 NEXT 的独立 Web 环境验证了「工作区 / 会话名」随切换和重命名更新，以及长名称在 390 像素窗口中的布局。对比了启用前后的原生标题菜单。玻璃裂纹、碎片翻转与封面重合已在桌面和窄屏实际取帧，并验证了减少动态和键盘焦点。
 
+0.8.4 在 NEXT 的独立环境核对了深色、浅色和窄栏的工作区与会话排列，以及长标题的裁切、限距滚动、点选对齐和原生会话菜单。Windows x64 音频辅助程序通过合成频率自检。
+
 ## 开发
 
 在源码仓库的 `plugin/` 目录执行以下命令。安装包随附生成后的客户端，普通安装可以直接使用。
@@ -62,10 +66,12 @@ node scripts/build.mjs
 node scripts/smoke-test.mjs
 ```
 
+修改 Windows 音频辅助程序后，用 MinGW-w64 x64 运行 `node scripts/build-system-audio.mjs`，重新生成包内程序并执行合成频率自检。
+
 `src/client.template.js` 管理宿主集成、开场设置和启动时机。`src/intro-video.js` 和 `src/intro-video.css` 管理影片交接、声轨和确认动效。`src/intro-stage-motion.js` 管理发梢、衣角和剪影光影，`src/intro-stage-effects.js` 管理待机轨道与聚光反馈，`src/intro-video-targets.json` 记录五个人物区域。右栏角色卡和封面转场在 `src/chapter-card.js`。`src/intro-ensemble.*`、`src/intro-cast.json` 和 `src/intro-cinematography.js` 保留插画舞台与运镜，静态舞台也用于视频不可用时的选择。早期的单人开场保存在 `src/intro-runtime.js`、`src/legacy-intro-overlay.js`、`src/theme.css` 的 `ef-intro` 样式和人物卡素材中。构建脚本生成 `client.js`。五首官方配乐可用 `node scripts/fetch-audio.mjs` 重新下载到 `assets/audio/`。
 
 ## 素材与版权
 
 本项目为非官方同人作品。舞台、唱片底纹、篇章人物卡和章标来自 2027 终末回响演出专题；方形封面和配乐来自配套的声音互动站。相关权利归鹰角网络所有。[演出专题](https://endfield.hypergryph.com/special/echoes-2027/) · [声音互动站](https://endfield.hypergryph.com/activity/resonantia/) · [素材说明](NOTICE.md)
 
-插件代码采用 MIT 许可。Saira 字体采用 SIL Open Font License 1.1。[代码许可](LICENSE) · [字体许可](assets/fonts/Saira-OFL.txt)
+插件代码采用 MIT 许可。Saira 和 HarmonyOS Sans 分别随包附带各自的许可。[代码许可](LICENSE) · [Saira 许可](assets/fonts/Saira-OFL.txt) · [HarmonyOS Sans 许可](assets/fonts/HarmonyOS-Sans-LICENSE.txt)

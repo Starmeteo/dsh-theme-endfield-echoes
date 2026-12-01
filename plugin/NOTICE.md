@@ -8,11 +8,17 @@
 | --- | --- | --- |
 | `assets/img/stage-*.png` | 演出专题五人舞台横版／竖版原图 | 鹰角网络（Hypergryph） |
 | `assets/img/record-texture*.png` | 深色与浅色唱片底纹 | 鹰角网络 |
+| `assets/img/brand-orbit.png` | 演出专题栏目标题的金轨底图 | 鹰角网络 |
+| `assets/img/workspace-orbit.png` | 演出专题「前往购票」的金色弧线底图 | 鹰角网络 |
+| `assets/img/workspace-nameplate.png` | 演出专题嘉宾选中态的金色底图 | 鹰角网络 |
+| `assets/img/workspace-track.png` | 演出专题嘉宾列表普通态的灰色唱片轨道 | 鹰角网络 |
+| `assets/img/session-track*.png` | 演出专题须知导航的普通与选中轨道底图 | 鹰角网络 |
 | `assets/chapters/*` | 五个篇章的卡图与章标 | 鹰角网络 |
 | `assets/covers/*.jpg` | 五个篇章的方形封面 | 鹰角网络 |
 | `assets/audio/*.mp3` | 五章官方配乐 | 鹰角网络 |
 | `assets/intro/opening.mp4`、`assets/intro/color.webp` | 随插件提供的开场预告片段及悬停彩帧 | 鹰角网络 |
-| `assets/fonts/*` | Saira 字体 | SIL Open Font License 1.1（见 `assets/fonts/Saira-OFL.txt`） |
+| `assets/fonts/Saira.ttf` | Saira 字体 | SIL Open Font License 1.1（见 `assets/fonts/Saira-OFL.txt`） |
+| `assets/fonts/HarmonyOS-Sans-SC-Bold.woff2` | 演出专题标题使用的 HarmonyOS Sans SC Bold | 华为，见 [随包字体许可](assets/fonts/HarmonyOS-Sans-LICENSE.txt)及[上游许可](https://github.com/openharmony/global_system_resources/blob/master/LICENSE_Fonts) |
 
 ## 使用范围
 

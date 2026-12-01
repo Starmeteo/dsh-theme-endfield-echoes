@@ -1,23 +1,23 @@
 # 2027 终末回响 · 镌宇留声
 
-以下 PNG 是《明日方舟：终末地》演出专题页实际加载的文件，按用途重命名，图像字节保持原样。原始文件名保留在每条 CDN 链接中。[演出专题页](https://endfield.hypergryph.com/special/echoes-2027)
+以下记录《明日方舟：终末地》演出专题页实际加载的素材。主题使用的文件可在 `plugin/assets/` 找到，每条 CDN 链接保留官方文件名。[演出专题页](https://endfield.hypergryph.com/special/echoes-2027)
 
 ## 主视觉
 
-| 本地文件 | 尺寸 | 画面 | 官方文件 |
+| 素材 | 尺寸 | 画面 | 官方文件 |
 | --- | --- | --- | --- |
 | [横版五人舞台](../../plugin/assets/img/stage-desktop.png) | 2560 × 1440 | 附图同款。五位角色、星空舞台、金唱片装置及前景白场。 | [原图](https://web.hycdn.cn/endfield/special/echoes-2027/assets/imgs/background.79e34e.png) |
 | [手机竖版](../../plugin/assets/img/stage-mobile.png) | 1080 × 1920 | 中央金发角色与唱片装置。 | [原图](https://web.hycdn.cn/endfield/special/echoes-2027/assets/imgs/background.42e947.png) |
-| [横版活动标识](event-logo-desktop.png) | 1368 × 790 | 透明 PNG，带演出标题及金色装饰。 | [原图](https://web.hycdn.cn/endfield/special/echoes-2027/assets/imgs/event-logo.1753f6.png) |
-| [竖版活动标识](event-logo-mobile.png) | 1080 × 770 | 透明 PNG，布局更紧凑。 | [原图](https://web.hycdn.cn/endfield/special/echoes-2027/assets/imgs/event-logo.e7e7c7.png) |
+| 横版活动标识 | 1368 × 790 | 透明 PNG，带演出标题及金色装饰。 | [原图](https://web.hycdn.cn/endfield/special/echoes-2027/assets/imgs/event-logo.1753f6.png) |
+| 竖版活动标识 | 1080 × 770 | 透明 PNG，布局更紧凑。 | [原图](https://web.hycdn.cn/endfield/special/echoes-2027/assets/imgs/event-logo.e7e7c7.png) |
 
 ## 唱片与轨道
 
-| 本地文件 | 尺寸 | 画面 | 官方文件 |
+| 素材 | 尺寸 | 画面 | 官方文件 |
 | --- | --- | --- | --- |
 | [黑色唱片底纹](../../plugin/assets/img/record-texture.png) | 2560 × 1440 | 低亮度唱片刻纹、细金线，无人无字。 | [原图](https://web.hycdn.cn/endfield/special/echoes-2027/assets/imgs/bg.d8331f.png) |
-| [唱片边缘](record-edge.png) | 571 × 1152 | 官网菜单用的半圆唱片，带透明通道。 | [原图](https://web.hycdn.cn/endfield/special/echoes-2027/assets/imgs/menu-disc.9bac9f.png) |
-| [金色轨道](gold-orbit.png) | 1539 × 439 | 标题区的金色轨道线，带透明通道。 | [原图](https://web.hycdn.cn/endfield/special/echoes-2027/assets/imgs/bg_title.85324f.png) |
+| 唱片边缘 | 571 × 1152 | 官网菜单用的半圆唱片，带透明通道。 | [原图](https://web.hycdn.cn/endfield/special/echoes-2027/assets/imgs/menu-disc.9bac9f.png) |
+| 金色轨道 | 1539 × 439 | 标题区的金色轨道线，带透明通道。 | [原图](https://web.hycdn.cn/endfield/special/echoes-2027/assets/imgs/bg_title.85324f.png) |
 
 ## 五个篇章
 

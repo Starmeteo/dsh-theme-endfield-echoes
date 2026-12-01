@@ -24,7 +24,7 @@ globalThis.requestAnimationFrame = () => 0
 globalThis.cancelAnimationFrame = () => {}
 globalThis.performance = globalThis.performance ?? { now: () => 0 }
 globalThis.document = {
-  documentElement: { lang: 'zh-CN' },
+  documentElement: { lang: 'zh-CN', hasAttribute: () => false },
   body: { classList: { add: (name) => bodyClasses.add(name), remove: (name) => bodyClasses.delete(name) } },
   baseURI: 'http://localhost/',
   head: { appendChild: () => {}, removeChild: () => {} },
@@ -135,6 +135,7 @@ if (tabTypes.length !== 1 || tabTypes[0].kind !== 'chapters' || tabTypes[0].canO
 
 const wanted = [
   'conversation.session.header.utilities',
+  'conversation.input.right',
   'settings.section',
   'shell.overlay',
   'sidebar.right.pane.tab',
@@ -183,7 +184,9 @@ for (const [saved, expected] of [
   [{ introEnabled: false, introVideoEnabled: true }, [true, false]],
 ]) {
   preferenceStore.set(preferenceKey, JSON.stringify(saved))
-  assert.deepEqual(loadSettings()().switches.map(input => input.checked), expected)
+  const switches = loadSettings()().switches
+  assert.deepEqual(switches.map(input => input.checked), [...expected, false])
+  assert.equal(switches[2].disabled, true)
 }
 preferenceStore.set(preferenceKey, JSON.stringify({ chapter: 'life', volume: .42, introEnabled: false }))
 const settings = loadSettings()
@@ -195,7 +198,7 @@ for (const [video, interaction, summary] of [
   film.onChange({ target: { checked: video } })
   choice.onChange({ target: { checked: interaction } })
   const restored = loadSettings()()
-  assert.deepEqual(restored.switches.map(input => input.checked), [video, interaction])
+  assert.deepEqual(restored.switches.map(input => input.checked), [video, interaction, false])
   assert.equal(restored.preview.disabled, !video && !interaction)
   assert.equal(restored.mode, summary)
   assert.deepEqual(JSON.parse(preferenceStore.get(preferenceKey)), {

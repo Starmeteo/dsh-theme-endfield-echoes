@@ -9,7 +9,7 @@
 ## 视觉与交互
 
 - **人物开场**。随包预告片段从佩丽卡近景播到五人剪影。末帧接管时即可选人，剪影的发梢与衣饰轻动，光影掠过人物和轨道。悬停或键盘聚焦会让人物回彩、聚光，确认后舞台向声波收束并切换篇章。视频加载失败时会显示静态选人界面。[开场素材说明](plugin/README.md#正常启动与人物开场)
-- **首页与会话**。宽屏和窄屏分别使用横、竖舞台原图。会话标题显示「工作区 / 会话名」，长会话使用实色输入框和代码块。左栏以铜金色切角按钮突出新建会话，以原型的金色指针和双轨标注当前会话。[深色长对话原型](prototype/previews/desktop-chat.png) · [浅色长对话原型](prototype/previews/desktop-light-chat.png)
+- **首页与会话**。宽屏和窄屏分别使用横、竖舞台原图。对话页标题显示「工作区 / 会话名」。左栏以金色指针和双轨标出当前会话，选中时会话名滑到与工作区标题对齐的位置。输入面板使用切角、轨道底纹和点阵频谱，Windows x64 可选跟随系统声音。[输入面板与系统声音](plugin/README.md#工作台与配乐)
 - **篇章与配乐**。点击顶栏「篇章」打开独立右侧抽屉。桌面宽度为 384 px，窄屏随视口收缩。竖卡随鼠标轻微转向，点击后沿不规则裂纹碎开，翻面拼成专辑封面。专辑展开后，切章只换封面和曲目。抽屉关闭后可用顶栏音符键控制播放。
 
 ## 项目目录
@@ -18,8 +18,8 @@
 | --- | --- |
 | [plugin/](plugin/README.md) | 安装入口、主题源码、生成后的客户端和离线媒体。 |
 | [prototype/](prototype/index.html) | 可直接在浏览器打开的交互原型。对话和工作区使用演示数据。[设计规格](prototype/DESIGN.md) |
-| [references/echoes-2027/](references/echoes-2027/README.md) | 演出专题的舞台、唱片、人物卡与章标原图及出处。 |
+| [references/echoes-2027/](references/echoes-2027/README.md) | 演出专题的舞台、唱片、人物卡与章标出处。 |
 | [references/resonantia/](references/resonantia/README.md) | 声音互动站的五张封面、配乐来源与素材清单。 |
-| [archive/](archive/README.md) | 早期启动方案、未采用的视觉素材与交接记录。 |
+| [archive/](archive/README.md) | 早期启动方案与交接记录。 |
 
 主要适配目标为 NEXT 2.0.24-next，另保留 DSH Desktop 2.0.18 随附 Web 界面的兼容记录。本项目为非官方同人作品。代码采用 MIT 许可，演出原画与音乐权利归鹰角网络，Saira 字体采用 SIL Open Font License。[版本与验证范围](plugin/README.md#版本与验证范围) · [素材与许可](plugin/NOTICE.md)
